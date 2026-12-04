@@ -74,8 +74,37 @@
       </p>
     </div>
 
-    <div v-else class="space-y-2">
-      <div v-for="t in threads" :key="t._id" class="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+    <div v-else class="space-y-3">
+      <!--
+        Grouped by customer.
+
+        Each medicine is its own conversation, which is right for the clinical record and noisy as a list: one student asking about
+        three medicines pushed two other customers off the screen. The threads stay separate objects — this is only how they are
+        presented — and a group opens to the conversation you pick.
+      -->
+      <div v-for="group in threadGroups" :key="group.key" class="overflow-hidden rounded-2xl border border-gray-100 bg-white">
+        <button class="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-gray-50" @click="toggleGroup(group.key)">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gray-100 text-[12px] font-black text-gray-600">
+            {{ group.initials }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <p class="truncate text-sm font-bold text-gray-900">{{ group.name }}</p>
+              <span v-if="group.openCount > 0" class="shrink-0 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-amber-700">
+                {{ group.openCount }} open
+              </span>
+            </div>
+            <p class="mt-0.5 truncate text-[11px] text-gray-500">
+              {{ group.threads.length }} conversation{{ group.threads.length === 1 ? '' : 's' }}
+              · {{ group.lastActivity }}
+              <span v-if="group.phone"> · {{ group.phone }}</span>
+            </p>
+          </div>
+          <ChevronDown class="h-4 w-4 shrink-0 text-gray-400 transition-transform" :class="openGroups[group.key] ? 'rotate-180' : ''" />
+        </button>
+
+        <div v-if="openGroups[group.key]" class="divide-y divide-gray-50 border-t border-gray-50">
+      <div v-for="t in group.threads" :key="t._id" class="bg-white">
         <button class="flex w-full items-start justify-between gap-3 p-4 text-left hover:bg-gray-50" @click="toggle(t._id)">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
@@ -90,8 +119,7 @@
               <p class="truncate text-sm font-bold text-gray-900">{{ t.subject }}</p>
             </div>
             <p class="mt-0.5 text-[11px] text-gray-500">
-              {{ t.customer?.firstName || 'Customer' }} {{ t.customer?.lastName || '' }}
-              · {{ t.messages?.length || 0 }} message{{ (t.messages?.length || 0) === 1 ? '' : 's' }}
+              {{ t.messages?.length || 0 }} message{{ (t.messages?.length || 0) === 1 ? '' : 's' }}
               · {{ timeAgo(t.lastMessageAt) }}
             </p>
           </div>
@@ -179,6 +207,8 @@
           </div>
         </div>
       </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -232,13 +262,75 @@ const review = async (order: any, decision: 'approved' | 'rejected') => {
   }
 };
 
+const openGroups = reactive<Record<string, boolean>>({});
+
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'C';
+
+/**
+ * Threads grouped by the person who asked.
+ *
+ * A patient asking about three medicines is three clinical questions and one conversation with a human. Grouping is presentation
+ * only — the threads, their subjects and their closed state are untouched.
+ */
+const threadGroups = computed(() => {
+  const groups = new Map<string, any>();
+
+  threads.value.forEach((t: any) => {
+    const customerId = t.customer?._id ? String(t.customer._id) : `anon:${t.customer?.phone || t.customer?.firstName || 'unknown'}`;
+    const name = `${t.customer?.firstName || 'Customer'} ${t.customer?.lastName || ''}`.trim();
+
+    if (!groups.has(customerId)) {
+      groups.set(customerId, {
+        key: customerId,
+        name,
+        initials: initialsOf(name),
+        phone: t.customer?.phone || '',
+        threads: [],
+        openCount: 0,
+        lastStamp: 0,
+      });
+    }
+
+    const group = groups.get(customerId);
+    group.threads.push(t);
+    if (t.status === 'open') group.openCount += 1;
+    group.lastStamp = Math.max(group.lastStamp, new Date(t.lastMessageAt || 0).getTime());
+  });
+
+  return [...groups.values()]
+    .map((g) => ({
+      ...g,
+      threads: [...g.threads].sort((a: any, b: any) => new Date(b.lastMessageAt || 0).getTime() - new Date(a.lastMessageAt || 0).getTime()),
+      lastActivity: g.lastStamp ? timeAgo(new Date(g.lastStamp).toISOString()) : '',
+    }))
+    .sort((a, b) => b.lastStamp - a.lastStamp);
+});
+
+/** A customer group opens itself when it holds an unanswered question. */
+const toggleGroup = (key: string) => {
+  openGroups[key] = !openGroups[key];
+};
+
 const unanswered = computed(() => threads.value.filter((t) => t.status === 'open').length);
+
+const syncOpenGroups = () => {
+  threadGroups.value.forEach((g: any) => {
+    if (g.openCount > 0 && openGroups[g.key] === undefined) openGroups[g.key] = true;
+  });
+};
 
 const load = async () => {
   loading.value = true;
   try {
     const res = await api.get('/pharmacy-chat/vendor');
     threads.value = res.data || [];
+    syncOpenGroups();
   } catch {
     showToast({ title: 'Error', message: 'Could not load questions', toastType: 'error' } as any);
   } finally {
