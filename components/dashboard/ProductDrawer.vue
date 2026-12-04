@@ -117,10 +117,7 @@
   <section class="space-y-4">
    <div class="flex items-center justify-between">
     <h3 class="text-lg font-bold text-gray-900">Track stock</h3>
-    <label class="relative inline-flex items-center cursor-pointer">
-     <input type="checkbox" v-model="form.trackStock" class="sr-only peer" />
-     <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-green-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
-    </label>
+    <UiToggleSwitch v-model="form.trackStock" label="Track stock" on-class="bg-green-500" focus-ring="focus:ring-green-500/30" />
    </div>
     <Transition name="slide-fade">
      <div v-if="form.trackStock" class="space-y-4">
@@ -306,20 +303,14 @@
      <Star class="w-4 h-4 text-amber-500" />
      <span class="text-sm font-semibold text-gray-700">Feature on menu</span>
     </div>
-    <label class="relative inline-flex items-center cursor-pointer">
-     <input type="checkbox" v-model="form.isFeatured" class="sr-only peer" />
-     <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-green-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
-    </label>
+    <UiToggleSwitch v-model="form.isFeatured" label="Feature on menu" />
    </div>
    <div class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg border border-gray-50">
     <div class="flex items-center gap-3">
      <CheckCircle class="w-4 h-4 text-emerald-500" />
      <span class="text-sm font-semibold text-gray-700">Available for order</span>
     </div>
-    <label class="relative inline-flex items-center cursor-pointer">
-     <input type="checkbox" v-model="form.isAvailable" class="sr-only peer" />
-     <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-green-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
-    </label>
+    <UiToggleSwitch v-model="form.isAvailable" label="Available for order" on-class="bg-green-500" focus-ring="focus:ring-green-500/30" />
    </div>
 
    <!-- Pharmacy safety fields. A medicine without these is sold like a sandwich. -->
@@ -329,15 +320,33 @@
        <p class="text-xs font-bold uppercase tracking-wider text-amber-800">Medicine safety</p>
      </div>
 
-     <div class="flex items-center justify-between">
-       <div>
+     <div class="flex items-start justify-between gap-3">
+       <div class="min-w-0">
          <p class="text-sm font-semibold text-gray-800">Requires a prescription</p>
          <p class="text-[11px] text-gray-500">Customers cannot order this without uploading one.</p>
        </div>
-       <label class="relative inline-flex items-center cursor-pointer">
-         <input type="checkbox" v-model="form.requiresPrescription" class="sr-only peer" />
-         <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-amber-500 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
-       </label>
+
+       <!--
+         An explicit switch: a button, a track and a knob, all real elements.
+
+         The previous version drew the knob with an `after:` pseudo-element anchored to the label and relied on the text block
+         shrinking to leave room. In the narrow pharmacy card it collapsed to nothing, so the control existed but could not be
+         seen or tapped.
+       -->
+       <button
+         type="button"
+         role="switch"
+         :aria-checked="form.requiresPrescription"
+         aria-label="Requires a prescription"
+         class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+         :class="form.requiresPrescription ? 'bg-amber-500' : 'bg-gray-300'"
+         @click="form.requiresPrescription = !form.requiresPrescription"
+       >
+         <span
+           class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
+           :class="form.requiresPrescription ? 'translate-x-[22px]' : 'translate-x-0.5'"
+         />
+       </button>
      </div>
 
      <div class="grid grid-cols-2 gap-3">
@@ -376,10 +385,13 @@
        </div>
      </div>
 
-     <label class="flex items-center gap-2 text-xs font-semibold text-gray-700">
-       <input type="checkbox" v-model="form.isColdChain" class="rounded" />
-       Needs cold chain (2–8°C)
-     </label>
+     <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
+       <span class="min-w-0">
+         <span class="block text-xs font-semibold text-gray-800">Needs cold chain</span>
+         <span class="block text-[10.5px] text-gray-500">Riders without an insulated bag cannot accept it.</span>
+       </span>
+       <UiToggleSwitch v-model="form.isColdChain" label="Needs cold chain" on-class="bg-blue-600" focus-ring="focus:ring-blue-500/30" />
+     </div>
 
      <p v-if="form.requiresPrescription || form.prescriptionType !== 'otc'" class="text-[11px] font-medium text-amber-800">
        If you cannot provide these details, do not list the product — an unflagged medicine sells without any safety check.
@@ -421,6 +433,7 @@ import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
 import UiSelectField from '@/components/ui/SelectField.vue';
 import UiDateField from '@/components/ui/DateField.vue';
+import UiToggleSwitch from '@/components/ui/ToggleSwitch.vue';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useConfirmModal } from '@/composables/core/useConfirmModal';
