@@ -6,7 +6,7 @@
         :class="[
           'absolute transition-all duration-300 ease-in-out pointer-events-none z-10',
           isFocused || modelValue ? 
-            'text-sm text-gray-500 left-3 top-2' : 
+            'text-sm text-gray-500 left-3 top-1.5' : 
             `text-base text-gray-500 left-3 ${type === 'textarea' ? 'top-4' : 'top-1/2 transform -translate-y-1/2'}`
         ]"
       >
@@ -22,7 +22,7 @@
         :readonly="readonly"
         :rows="rows"
         :class="[
-          'w-full py-3 pt-5 px-3 bg-[#1A1A1B09] bg-gray-50 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#FF5C1A] focus:border-[#FF5C1A] transition-all duration-300 resize-none',
+          'w-full pt-7 pb-2 px-3 bg-[#1A1A1B09] bg-gray-50 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#FF5C1A] focus:border-[#FF5C1A] transition-all duration-300 resize-none',
           roundedClasses,
           disabled ? 'opacity-50 cursor-not-allowed' : '',
           (hasError || (errorMessage && showError)) ? 'border-[0.5px] ring-red-500 border-red-500' : ''
@@ -43,7 +43,7 @@
         :readonly="readonly || type === 'date' || type === 'time' || type === 'datetime-local'"
         :autocomplete="autocomplete"
         :class="[
-          'w-full py-3 pt-5 px-3 bg-gray-50 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-[0.5px] focus:ring-[#FF5C1A] focus:border-[#FF5C1A] transition-all duration-300',
+          'w-full pt-7 pb-2 px-3 bg-gray-50 border border-transparent hover:border-gray-200 focus:outline-none focus:ring-[0.5px] focus:ring-[#FF5C1A] focus:border-[#FF5C1A] transition-all duration-300',
           roundedClasses,
           disabled ? 'opacity-50 cursor-not-allowed' : '',
           (type === 'date' || type === 'time' || type === 'datetime-local') ? 'cursor-pointer' : '',
