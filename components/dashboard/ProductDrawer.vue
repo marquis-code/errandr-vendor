@@ -473,6 +473,25 @@ const toggleFreeAddOn = (groupId: string, optionName: string) => {
 };
 
 const { profile } = useVendorProfile();
+const unitOptions = computed(() => {
+  const food = props.requiresPrepTime || props.requiresTakeawayPack || props.usesMenuApi
+  const base = [
+    { label: 'Piece', value: 'piece' },
+    { label: 'Pack', value: 'pack' },
+    { label: 'Bottle', value: 'bottle' },
+    { label: 'Jar', value: 'jar' },
+    { label: 'Pouch', value: 'pouch' },
+  ]
+  return food
+    ? [
+        { label: 'Plate', value: 'plate' },
+        { label: 'Wrap', value: 'wrap' },
+        { label: 'Portion', value: 'portion' },
+        ...base,
+      ]
+    : [...base, { label: 'Item', value: 'item' }, { label: 'Pair', value: 'pair' }, { label: 'Kg', value: 'kg' }]
+})
+
 const isPharmacy = computed(() => {
   const vt = String(profile.value?.vendorType || '').toLowerCase();
   return vt === 'pharmacy' || String(profile.value?.category || '').toLowerCase() === 'pharmacy';
