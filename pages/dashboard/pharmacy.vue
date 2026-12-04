@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
 definePageMeta({ layout: 'vendor' });
 import { ChevronDown } from 'lucide-vue-next';
@@ -210,5 +210,27 @@ const timeAgo = (stamp?: string) => {
   return `${Math.floor(h / 24)}d ago`;
 };
 
-onMounted(() => { load(); loadPrescriptions(); });
+let refreshTimer: any = null;
+
+onMounted(() => {
+  load();
+  loadPrescriptions();
+
+  /*
+   * A question arrives when it arrives. The page used to change only when somebody pressed Refresh, so a pharmacist could sit
+   * on an unanswered medication question without ever knowing it was there. Twenty seconds is frequent enough to feel live and
+   * cheap enough to leave open all day.
+   */
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      load();
+      loadPrescriptions();
+    }
+  }, 20000);
+});
+
+onBeforeUnmount(() => {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
+});
 </script>
