@@ -104,7 +104,21 @@
               class="max-w-[85%] rounded-xl px-3 py-2 text-sm"
               :class="m.sender === 'pharmacist' ? 'ml-auto bg-emerald-50 text-emerald-900' : 'bg-gray-50 text-gray-800'">
               <p class="text-[10px] font-bold uppercase tracking-wider opacity-60">{{ m.sender }}</p>
-              <p class="mt-0.5 whitespace-pre-line">{{ m.body }}</p>
+              <div v-if="m.attachments?.length" class="mt-1 space-y-1.5">
+                <template v-for="(a, ai) in m.attachments" :key="ai">
+                  <img
+                    v-if="a.type !== 'file'"
+                    :src="a.url"
+                    alt="Attachment"
+                    class="max-h-44 max-w-full cursor-zoom-in rounded-lg object-cover"
+                    @click="openAttachment(a.url)"
+                  />
+                  <a v-else :href="a.url" target="_blank" rel="noopener" class="text-[11px] font-bold underline">
+                    {{ a.name || 'Attachment' }}
+                  </a>
+                </template>
+              </div>
+              <p v-if="m.body && m.body !== 'Photo'" class="mt-0.5 whitespace-pre-line">{{ m.body }}</p>
             </div>
           </div>
 
@@ -115,6 +129,29 @@
           <template v-if="t.status !== 'closed'">
             <textarea v-model="drafts[t._id]" rows="3" placeholder="Type your answer as the pharmacist…"
               class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white" />
+
+            <div v-if="pendingFor(t._id).length" class="flex flex-wrap gap-1.5">
+              <div v-for="(a, i) in pendingFor(t._id)" :key="a.url" class="relative">
+                <img :src="a.url" alt="" class="h-14 w-14 rounded-lg object-cover" />
+                <button type="button" class="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-gray-900 text-white"
+                  @click="pendingFor(t._id).splice(i, 1)">×</button>
+              </div>
+            </div>
+
+            <div v-if="emojiFor === t._id" class="flex flex-wrap gap-1 rounded-xl bg-gray-50 p-2">
+              <button v-for="e in EMOJIS" :key="e" type="button" class="grid h-8 w-8 place-items-center rounded-lg text-lg hover:bg-white"
+                @click="drafts[t._id] = (drafts[t._id] || '') + e">{{ e }}</button>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <label class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-gray-500 hover:bg-gray-50">
+                <ImagePlus class="h-4 w-4" />
+                <input type="file" accept="image/*" class="hidden" @change="onAttach(t, $event)" />
+              </label>
+              <button type="button" class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 hover:bg-gray-50"
+                @click="emojiFor = emojiFor === t._id ? null : t._id">🙂</button>
+              <span v-if="uploadingFor === t._id" class="text-[10px] font-semibold text-gray-400">Uploading…</span>
+            </div>
 
             <div class="flex flex-col gap-2 sm:flex-row">
               <button class="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-50"
@@ -147,10 +184,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
 definePageMeta({ layout: 'vendor' });
-import { ChevronDown } from 'lucide-vue-next';
+import { ChevronDown, ImagePlus } from 'lucide-vue-next';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
@@ -211,6 +248,48 @@ const load = async () => {
 
 const toggle = (id: string) => { expanded.value = expanded.value === id ? null : id; };
 
+/* Photos and emojis in the thread: a customer showing a box or a rash is more useful than a description of one. */
+const pending = reactive<Record<string, Array<{ url: string; type: 'image'; name?: string }>>>({});
+const uploadingFor = ref<string | null>(null);
+const emojiFor = ref<string | null>(null);
+const EMOJIS = ['🙂', '😷', '🤒', '💊', '🩺', '📷', '👍', '🙏', '✅', '⚠️'];
+
+const pendingFor = (threadId: string) => {
+  if (!pending[threadId]) pending[threadId] = [];
+  return pending[threadId];
+};
+
+const openAttachment = (url: string) => window.open(url, '_blank', 'noopener');
+
+const onAttach = async (t: any, event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showToast({ title: 'Not an image', message: 'Attach a photo instead.', toastType: 'error' } as any);
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast({ title: 'Too large', message: 'Photos need to be under 10MB.', toastType: 'error' } as any);
+    return;
+  }
+
+  uploadingFor.value = t._id;
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await api.post('/uploads/image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const url = res?.data?.url || res?.data?.secure_url;
+    if (!url) throw new Error('no url');
+    pendingFor(t._id).push({ url, type: 'image', name: file.name });
+  } catch {
+    showToast({ title: 'Upload failed', message: 'Try again.', toastType: 'error' } as any);
+  } finally {
+    uploadingFor.value = null;
+  }
+};
+
 const { confirm } = useConfirmModal();
 const closing = ref<string | null>(null);
 
@@ -244,11 +323,14 @@ const closeThread = async (t: any) => {
 
 const send = async (t: any) => {
   const text = (drafts[t._id] || '').trim();
-  if (!text) return;
+  const attachments = [...pendingFor(t._id)];
+  if (!text && attachments.length === 0) return;
   sending.value = t._id;
   try {
-    await api.post(`/pharmacy-chat/${t._id}/messages`, { message: text });
+    await api.post(`/pharmacy-chat/${t._id}/messages`, { message: text, attachments });
     drafts[t._id] = '';
+    pending[t._id] = [];
+    emojiFor.value = null;
     await load();
     showToast({ title: 'Sent', message: 'The customer has been notified.', toastType: 'success' } as any);
   } catch (e: any) {
