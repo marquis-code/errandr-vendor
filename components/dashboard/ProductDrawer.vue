@@ -653,6 +653,26 @@ const confirmDeleteAddOn = async (group: any) => {
  const localSaving = ref(false);
  const handleSubmit = async () => {
   if (localSaving.value || props.isSaving) return;
+
+  /*
+   * A medicine without an expiry date cannot be protected by the expiry rules: the checkout check looks for a date, and
+   * nothing found means nothing refused. A prescription-only item without a NAFDAC number is equally untraceable.
+   */
+  if (isPharmacy.value) {
+    if (!form.expiryDate) {
+      showToast({ title: 'Expiry date needed', message: 'Every medicine needs an expiry date before it can be listed.', toastType: 'error' });
+      return;
+    }
+    if (new Date(form.expiryDate) < new Date()) {
+      showToast({ title: 'Already expired', message: 'That expiry date has passed. Check the pack before listing it.', toastType: 'error' });
+      return;
+    }
+    if (form.prescriptionType !== 'otc' && !String(form.nafdacNumber || '').trim()) {
+      showToast({ title: 'NAFDAC number needed', message: 'Prescription and controlled medicines need their NAFDAC number on file.', toastType: 'error' });
+      return;
+    }
+  }
+
   localSaving.value = true;
   setTimeout(() => { localSaving.value = false; }, 2000);
   form.image = allImages.value[0] || '';
