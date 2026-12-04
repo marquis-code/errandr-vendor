@@ -47,12 +47,48 @@
                 <input v-model="form.banner" type="text" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold focus:ring-4 focus:ring-[#FF5C1A]/20 outline-none transition-all" placeholder="https://..." />
               </div>
             </div>
+            <div v-if="isPharmacy" class="space-y-4 rounded-[2rem] border border-emerald-400/30 bg-emerald-500/10 p-5">
+              <div>
+                <p class="text-sm font-bold text-white">Pharmacy licence</p>
+                <p class="mt-1 text-[11px] text-emerald-200/80">
+                  Required by PCN. A pharmacist checks these before your store goes live, so nobody can dispense on an
+                  unverified licence.
+                </p>
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-medium text-emerald-200/80 uppercase ml-1">PCN premises licence number</label>
+                <input v-model="form.pcnPremisesLicence" type="text" class="w-full bg-black/20 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold outline-none focus:ring-4 focus:ring-emerald-400/20" placeholder="e.g. PCN/LAG/2024/01234" />
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block text-[10px] font-medium text-emerald-200/80 uppercase ml-1">Superintendent pharmacist</label>
+                <input v-model="form.superintendentPharmacist" type="text" class="w-full bg-black/20 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold outline-none focus:ring-4 focus:ring-emerald-400/20" placeholder="Full name, as registered with PCN" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="block text-[10px] font-medium text-emerald-200/80 uppercase ml-1">Registration number</label>
+                  <input v-model="form.superintendentRegNumber" type="text" class="w-full bg-black/20 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold outline-none focus:ring-4 focus:ring-emerald-400/20" placeholder="PCN/PH/…" />
+                </div>
+                <div class="space-y-1.5">
+                  <label class="block text-[10px] font-medium text-emerald-200/80 uppercase ml-1">Licence expires</label>
+                  <input v-model="form.licenceExpiresAt" type="date" class="w-full bg-black/20 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold outline-none focus:ring-4 focus:ring-emerald-400/20" />
+                </div>
+              </div>
+            </div>
+
+            <p v-if="error" class="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[12px] font-semibold text-rose-200">
+              {{ error }}
+            </p>
+
             <div class="space-y-1.5">
               <label class="block text-[10px] font-medium text-gray-500 uppercase  ml-1">Store Type</label>
               <select v-model="form.vendorType" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold focus:ring-4 focus:ring-[#FF5C1A]/20 outline-none transition-all appearance-none cursor-pointer">
                 <option value="restaurant" class="text-gray-900">Restaurant / Eatery</option>
                 <option value="mini-mart" class="text-gray-900">Mini-Mart / Provisions</option>
                 <option value="single-category" class="text-gray-900">Single Category</option>
+                <option value="pharmacy" class="text-gray-900">Pharmacy</option>
               </select>
             </div>
           </div>
@@ -137,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter, useHead } from '#imports';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 
@@ -156,22 +192,57 @@ const form = ref({
   preOrderDaysString: '',
   preparationTime: 20,
   isStudentBusiness: true,
-  vendorType: 'restaurant'
+  vendorType: 'restaurant',
+  pcnPremisesLicence: '',
+  superintendentPharmacist: '',
+  superintendentRegNumber: '',
+  licenceExpiresAt: '',
 });
 
+const isPharmacy = computed(() => form.value.vendorType === 'pharmacy');
+const error = ref('');
+
 const nextStep = async () => {
+  error.value = '';
+
+  if (step.value === 1) {
+    if (!form.value.storeName.trim()) {
+      error.value = 'Give your store a name so students can find it.';
+      return;
+    }
+    if (isPharmacy.value && (!form.value.pcnPremisesLicence.trim() || !form.value.superintendentPharmacist.trim())) {
+      error.value = 'A pharmacy needs its PCN premises licence number and superintendent pharmacist before we can list it.';
+      return;
+    }
+  }
+
   if (step.value < 3) {
     step.value++;
   } else {
     try {
       const payload: any = { ...form.value };
+      if (isPharmacy.value) {
+        payload.category = 'pharmacy';
+        payload.vendorType = 'pharmacy';
+        payload.businessType = 'physical_product';
+        payload.pharmacyLicence = {
+          pcnPremisesLicence: form.value.pcnPremisesLicence.trim(),
+          superintendentPharmacist: form.value.superintendentPharmacist.trim(),
+          superintendentRegNumber: form.value.superintendentRegNumber.trim(),
+          licenceExpiresAt: form.value.licenceExpiresAt || null,
+        };
+        delete payload.pcnPremisesLicence;
+        delete payload.superintendentPharmacist;
+        delete payload.superintendentRegNumber;
+        delete payload.licenceExpiresAt;
+      }
       if (payload.preOrderDaysString) {
         payload.preOrderDays = payload.preOrderDaysString.split(',').map((d: string) => d.trim().toLowerCase());
       }
       delete payload.preOrderDaysString;
       
       await api.put('/vendors/profile', payload);
-      if (form.value.vendorType === 'mini-mart') {
+      if (form.value.vendorType === 'mini-mart' || isPharmacy.value) {
         router.push('/products/bulk-add?onboarding=true');
       } else {
         router.push('/dashboard');
