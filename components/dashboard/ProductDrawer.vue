@@ -326,27 +326,12 @@
          <p class="text-[11px] text-gray-500">Customers cannot order this without uploading one.</p>
        </div>
 
-       <!--
-         An explicit switch: a button, a track and a knob, all real elements.
-
-         The previous version drew the knob with an `after:` pseudo-element anchored to the label and relied on the text block
-         shrinking to leave room. In the narrow pharmacy card it collapsed to nothing, so the control existed but could not be
-         seen or tapped.
-       -->
-       <button
-         type="button"
-         role="switch"
-         :aria-checked="form.requiresPrescription"
-         aria-label="Requires a prescription"
-         class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-         :class="form.requiresPrescription ? 'bg-amber-500' : 'bg-gray-300'"
-         @click="form.requiresPrescription = !form.requiresPrescription"
-       >
-         <span
-           class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform"
-           :class="form.requiresPrescription ? 'translate-x-[22px]' : 'translate-x-0.5'"
-         />
-       </button>
+       <UiToggleSwitch
+         v-model="form.requiresPrescription"
+         label="Requires a prescription"
+         on-class="bg-amber-500"
+         focus-ring="focus:ring-amber-500/30"
+       />
      </div>
 
      <div class="grid grid-cols-2 gap-3">
