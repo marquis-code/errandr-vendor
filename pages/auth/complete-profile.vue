@@ -191,10 +191,10 @@
                     Required by PCN. A pharmacist checks these before your store can sell.
                   </p>
                   <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input v-model="vendor.pharmacyLicence.pcnPremisesLicence" type="text" placeholder="PCN premises licence number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
-                    <input v-model="vendor.pharmacyLicence.superintendentPharmacist" type="text" placeholder="Superintendent pharmacist" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
-                    <input v-model="vendor.pharmacyLicence.superintendentRegNumber" type="text" placeholder="Registration number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
-                    <input v-model="vendor.pharmacyLicence.licenceExpiresAt" type="date" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.pcnPremisesLicence" type="text" placeholder="PCN premises licence number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.superintendentPharmacist" type="text" placeholder="Superintendent pharmacist" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.superintendentRegNumber" type="text" placeholder="Registration number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.licenceExpiresAt" type="date" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
                   </div>
                 </div>
               </div>
@@ -216,6 +216,16 @@
                 <p class="text-sm text-gray-500 font-medium">What kind of business do you run?</p>
               </div>
 
+              <div
+                v-if="vendor.vendorType === 'pharmacy'"
+                class="mb-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5"
+              >
+                <p class="text-[11.5px] font-bold text-emerald-900">Set to physical products</p>
+                <p class="mt-0.5 text-[10.5px] leading-snug text-emerald-800/80">
+                  A pharmacy dispenses physical medicines that a rider delivers, so this step is already answered for you.
+                </p>
+              </div>
+
               <div class="grid gap-3">
                 <div @click="vendor.businessType = 'physical_product'" class="flex items-start gap-4 p-4 border rounded-md cursor-pointer transition-all duration-300" :class="vendor.businessType === 'physical_product' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/10' : 'bg-white border-gray-200 hover:border-[#FF5C1A]/50'">
                   <div class="w-10 h-9 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">📦</div>
@@ -226,7 +236,7 @@
                   <div class="ml-auto w-5 h-5 rounded-md border flex items-center justify-center" :class="vendor.businessType === 'physical_product' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'"><Check v-if="vendor.businessType === 'physical_product'" class="w-3 h-3 text-white" /></div>
                 </div>
 
-                <div @click="vendor.businessType = 'service_provider'" class="flex items-start gap-4 p-4 border rounded-md cursor-pointer transition-all duration-300" :class="vendor.businessType === 'service_provider' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/10' : 'bg-white border-gray-200 hover:border-[#FF5C1A]/50'">
+                <div @click="!isPharmacyStore && (vendor.businessType = 'service_provider')" class="flex items-start gap-4 p-4 border rounded-md cursor-pointer transition-all duration-300" :class="[vendor.businessType === 'service_provider' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/10' : 'bg-white border-gray-200 hover:border-[#FF5C1A]/50', isPharmacyStore ? 'opacity-40 pointer-events-none' : '']">
                   <div class="w-10 h-9 rounded-md bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">✂️</div>
                   <div>
                     <h3 class="text-sm font-bold text-gray-900 mb-1">Service Provider</h3>
@@ -235,7 +245,7 @@
                   <div class="ml-auto w-5 h-5 rounded-md border flex items-center justify-center" :class="vendor.businessType === 'service_provider' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'"><Check v-if="vendor.businessType === 'service_provider'" class="w-3 h-3 text-white" /></div>
                 </div>
 
-                <div @click="vendor.businessType = 'hybrid'" class="flex items-start gap-4 p-4 border rounded-md cursor-pointer transition-all duration-300" :class="vendor.businessType === 'hybrid' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/10' : 'bg-white border-gray-200 hover:border-[#FF5C1A]/50'">
+                <div @click="!isPharmacyStore && (vendor.businessType = 'hybrid')" class="flex items-start gap-4 p-4 border rounded-md cursor-pointer transition-all duration-300" :class="[vendor.businessType === 'hybrid' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/10' : 'bg-white border-gray-200 hover:border-[#FF5C1A]/50', isPharmacyStore ? 'opacity-40 pointer-events-none' : '']">
                   <div class="w-10 h-9 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">🛍️</div>
                   <div>
                     <h3 class="text-sm font-bold text-gray-900 mb-1">Hybrid (Products & Services)</h3>
@@ -1039,6 +1049,8 @@ const platformTypes = [
   { key: 'pharmacy', label: 'Pharmacy', hint: 'OTC and prescription medicines', icon: Pill },
 ] as const
 
+const isPharmacyStore = computed(() => vendor.vendorType === 'pharmacy')
+
 const isPlatformSelected = (key: string) => {
   if (key === 'service_provider') return vendor.businessType === 'service_provider'
   return vendor.vendorType === key
@@ -1353,6 +1365,9 @@ const handleStep2 = () => {
 }
 
 const handleStepType = () => {
+  if (isPharmacyStore.value) {
+    vendor.businessType = 'physical_product'
+  }
   currentStep.value = 'categories'
 }
 
