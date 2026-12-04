@@ -80,7 +80,11 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
-                :class="t.status === 'open' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'">
+                :class="t.status === 'open'
+                  ? 'bg-amber-50 text-amber-700'
+                  : t.status === 'closed'
+                    ? 'bg-gray-100 text-gray-600'
+                    : 'bg-emerald-50 text-emerald-700'">
                 {{ t.status }}
               </span>
               <p class="truncate text-sm font-bold text-gray-900">{{ t.subject }}</p>
@@ -108,13 +112,34 @@
             Customer phone: <span class="font-mono font-semibold text-gray-700">{{ t.customer.phone }}</span>
           </div>
 
-          <textarea v-model="drafts[t._id]" rows="3" placeholder="Type your answer as the pharmacist…"
-            class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white" />
+          <template v-if="t.status !== 'closed'">
+            <textarea v-model="drafts[t._id]" rows="3" placeholder="Type your answer as the pharmacist…"
+              class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white" />
 
-          <button class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-50"
-            :disabled="sending === t._id" @click="send(t)">
-            {{ sending === t._id ? 'Sending…' : 'Send reply' }}
-          </button>
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <button class="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                :disabled="sending === t._id" @click="send(t)">
+                {{ sending === t._id ? 'Sending…' : 'Send reply' }}
+              </button>
+              <button
+                class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50"
+                :disabled="closing === t._id"
+                @click="closeThread(t)"
+              >
+                {{ closing === t._id ? 'Closing…' : 'Close conversation' }}
+              </button>
+            </div>
+            <p class="text-[10.5px] text-gray-400">
+              Closing ends the thread for the customer too. The transcript stays as the record.
+            </p>
+          </template>
+
+          <div v-else class="rounded-xl border border-gray-100 bg-gray-50 px-3 py-3 text-center">
+            <p class="text-[11.5px] font-bold text-gray-700">This conversation is closed</p>
+            <p class="mt-0.5 text-[10.5px] text-gray-500">
+              The customer can start a new question if they still need help.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -129,6 +154,7 @@ import { ChevronDown } from 'lucide-vue-next';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
+import { useConfirmModal } from '@/composables/core/useConfirmModal';
 
 const { showToast } = useCustomToast();
 const threads = ref<any[]>([]);
@@ -184,6 +210,37 @@ const load = async () => {
 };
 
 const toggle = (id: string) => { expanded.value = expanded.value === id ? null : id; };
+
+const { confirm } = useConfirmModal();
+const closing = ref<string | null>(null);
+
+/**
+ * Ends a thread the customer has abandoned.
+ *
+ * Asked first, because closing is visible to the customer and cannot be undone — the transcript stays, but neither side can add to
+ * it. If they still need help they start a new question.
+ */
+const closeThread = async (t: any) => {
+  const ok = await confirm({
+    title: 'Close this conversation?',
+    message: 'The customer sees it closed in their app. The transcript stays visible, but nobody can reply in it.',
+    confirmText: 'Close conversation',
+    cancelText: 'Keep it open',
+    variant: 'warning',
+  });
+  if (!ok) return;
+
+  closing.value = t._id;
+  try {
+    await api.post(`/pharmacy-chat/${t._id}/close`, {});
+    await load();
+    showToast({ title: 'Conversation closed', message: 'The customer was told.', toastType: 'success' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not close', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  } finally {
+    closing.value = null;
+  }
+};
 
 const send = async (t: any) => {
   const text = (drafts[t._id] || '').trim();
