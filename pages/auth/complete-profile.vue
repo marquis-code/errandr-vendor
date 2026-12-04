@@ -194,7 +194,7 @@
                     <input v-model="vendor.pharmacyLicence.pcnPremisesLicence" type="text" placeholder="PCN premises licence number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
                     <input v-model="vendor.pharmacyLicence.superintendentPharmacist" type="text" placeholder="Superintendent pharmacist" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
                     <input v-model="vendor.pharmacyLicence.superintendentRegNumber" type="text" placeholder="Registration number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
-                    <input v-model="vendor.pharmacyLicence.licenceExpiresAt" type="date" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-[11.5px] font-medium outline-none placeholder:text-[10.5px] placeholder:font-normal placeholder:text-gray-400 focus:border-emerald-500" />
+                    <UiDateField v-model="vendor.pharmacyLicence.licenceExpiresAt" placeholder="Licence expiry" />
                   </div>
                 </div>
               </div>
@@ -897,6 +897,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import UiDateField from '@/components/ui/DateField.vue'
 import { Loader2, ArrowRight, ArrowLeft, Store, Check, ImageIcon, X, CheckCircle, AlertCircle, Mail, HelpCircle, MapPin, GraduationCap, Clock3, Info, UtensilsCrossed, Sparkles, ShoppingCart, Shirt, Pill } from 'lucide-vue-next'
 import confetti from 'canvas-confetti'
 import { useAuth } from '@/composables/modules/auth'

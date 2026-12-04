@@ -73,7 +73,7 @@
                 </div>
                 <div class="space-y-1.5">
                   <label class="block text-[10px] font-medium text-emerald-200/80 uppercase ml-1">Licence expires</label>
-                  <input v-model="form.licenceExpiresAt" type="date" class="w-full bg-black/20 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold outline-none focus:ring-4 focus:ring-emerald-400/20" />
+                  <UiDateField v-model="form.licenceExpiresAt" placeholder="Licence expiry" />
                 </div>
               </div>
             </div>
@@ -84,12 +84,16 @@
 
             <div class="space-y-1.5">
               <label class="block text-[10px] font-medium text-gray-500 uppercase  ml-1">Store Type</label>
-              <select v-model="form.vendorType" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white font-bold focus:ring-4 focus:ring-[#FF5C1A]/20 outline-none transition-all appearance-none cursor-pointer">
-                <option value="restaurant" class="text-gray-900">Restaurant / Eatery</option>
-                <option value="mini-mart" class="text-gray-900">Mini-Mart / Provisions</option>
-                <option value="single-category" class="text-gray-900">Single Category</option>
-                <option value="pharmacy" class="text-gray-900">Pharmacy</option>
-              </select>
+              <UiSelectField
+                v-model="form.vendorType"
+                :options="[
+                  { label: 'Restaurant / Eatery', value: 'restaurant' },
+                  { label: 'Mini-Mart / Provisions', value: 'mini-mart' },
+                  { label: 'Single Category', value: 'single-category' },
+                  { label: 'Pharmacy', value: 'pharmacy' },
+                ]"
+                placeholder="Select store type"
+              />
             </div>
           </div>
         </div>
@@ -174,6 +178,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import UiSelectField from '@/components/ui/SelectField.vue';
+import UiDateField from '@/components/ui/DateField.vue';
 import { useRouter, useHead } from '#imports';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 

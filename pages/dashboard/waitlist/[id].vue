@@ -161,12 +161,18 @@
             <textarea v-model="noteDraft" rows="3" class="mt-1 w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#FF5C1A]" />
           </div>
           <div class="mt-3 flex gap-2">
-            <select v-model="statusDraft" class="flex-1 rounded-lg border border-slate-200 px-2 py-2 text-xs font-semibold">
-              <option value="new">New</option>
-              <option value="contacted">Contacted</option>
-              <option value="converted">Converted</option>
-              <option value="declined">Declined</option>
-            </select>
+            <div class="flex-1">
+              <UiSelectField
+                v-model="statusDraft"
+                :options="[
+                  { label: 'New', value: 'new' },
+                  { label: 'Contacted', value: 'contacted' },
+                  { label: 'Converted', value: 'converted' },
+                  { label: 'Declined', value: 'declined' },
+                ]"
+                placeholder="Status"
+              />
+            </div>
             <button class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white" @click="saveDetail">Save</button>
           </div>
         </div>
@@ -225,6 +231,7 @@
 </template>
 
 <script setup lang="ts">
+import UiSelectField from "@/components/ui/SelectField.vue";
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';

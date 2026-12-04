@@ -144,19 +144,7 @@
     </div>
     <div>
      <label class="text-sm font-semibold text-gray-800 block mb-1.5">{{ requiresPrepTime || requiresTakeawayPack || usesMenuApi ? 'Portion Unit' : 'Unit' }}</label>
-     <select v-model="form.portionUnit" class="w-full px-3 py-2 bg-gray-50 border border-transparent hover:border-gray-200 focus:bg-white rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-[#FF5C1A]/20 focus:border-[#FF5C1A] transition-all">
-      <option value="plate" v-if="requiresTakeawayPack || requiresPrepTime || usesMenuApi">Plate</option>
-      <option value="wrap" v-if="requiresTakeawayPack || requiresPrepTime || usesMenuApi">Wrap</option>
-      <option value="piece">Piece</option>
-       <option value="pack">Pack</option>
-      <option value="bottle">Bottle</option>
-      <option value="jar">Jar</option>
-      <option value="pouch">Pouch</option>
-      <option value="portion" v-if="requiresTakeawayPack || requiresPrepTime || usesMenuApi">Portion</option>
-      <option value="item" v-if="!requiresTakeawayPack && !requiresPrepTime && !usesMenuApi">Item</option>
-      <option value="pair" v-if="!requiresTakeawayPack && !requiresPrepTime && !usesMenuApi">Pair</option>
-      <option value="kg" v-if="!requiresTakeawayPack && !requiresPrepTime && !usesMenuApi">Kg</option>
-     </select>
+     <UiSelectField v-model="form.portionUnit" :options="unitOptions" placeholder="Select unit" />
     </div>
    </div>
    <div class="grid grid-cols-2 gap-4">
@@ -355,17 +343,23 @@
      <div class="grid grid-cols-2 gap-3">
        <div>
          <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Medicine type</label>
-         <select v-model="form.prescriptionType"
-           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500">
-           <option value="otc">Over the counter</option>
-           <option value="pom">Prescription only</option>
-           <option value="controlled">Controlled drug</option>
-         </select>
+         <div class="mt-1">
+           <UiSelectField
+             v-model="form.prescriptionType"
+             :options="[
+               { label: 'Over the counter', value: 'otc' },
+               { label: 'Prescription only', value: 'pom' },
+               { label: 'Controlled drug', value: 'controlled' },
+             ]"
+             placeholder="Select type"
+           />
+         </div>
        </div>
        <div>
          <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Expiry date</label>
-         <input v-model="form.expiryDate" type="date"
-           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500" />
+         <div class="mt-1">
+           <UiDateField v-model="form.expiryDate" placeholder="Select expiry date" />
+         </div>
        </div>
      </div>
 

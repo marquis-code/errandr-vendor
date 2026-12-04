@@ -24,10 +24,7 @@
               <Plus class="w-4 h-4" /> Create
             </button>
           </div>
-          <select v-model="form.categoryId" class="w-full px-4 py-3 bg-white border border-gray-25 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-25transition-all">
-            <option value="">Select a category</option>
-            <option v-for="cat in categories" :key="cat._id" :value="cat._id">{{ cat.name }}</option>
-          </select>
+          <UiSelectField v-model="form.categoryId" :options="categoryOptions" placeholder="Select category" />
         </div>
       </section>
 
@@ -102,10 +99,9 @@
         
         <div class="space-y-3">
           <div v-for="(comp, idx) in form.components" :key="idx" class="flex gap-2 items-center bg-gray-50 p-3 rounded-xl">
-            <select v-model="comp.itemId" class="flex-1 px-3 py-2 bg-white border border-gray-25 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-gray-900">
-              <option disabled value="">Select an Item</option>
-              <option v-for="prod in products" :key="prod._id" :value="prod._id">{{ prod.name }} (₦{{ prod.pricePerPortion || prod.price }})</option>
-            </select>
+            <div class="flex-1 min-w-0">
+              <UiSelectField v-model="comp.itemId" :options="productOptions" placeholder="Select an item" />
+            </div>
             <div class="flex items-center gap-1 bg-white border border-gray-25 rounded-lg px-2">
               <span class="text-gray-500 text-sm">Portions</span>
               <input type="number" v-model.number="comp.portions" min="1" placeholder="1" class="w-14 px-1 py-2 text-base focus:outline-none" />
@@ -156,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import UiSelectField from '@/components/ui/SelectField.vue';
 import { ref, reactive, watch, computed } from 'vue';
 import { Plus, Trash2, X, ImageIcon } from 'lucide-vue-next';
 import Modal from '@/components/ui/Modal.vue';
@@ -172,6 +169,18 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits(['close', 'save', 'createCategory']);
+const productOptions = computed(() =>
+  (props.products || []).map((prod: any) => ({
+    label: `${prod.name} (₦${Number(prod.pricePerPortion || prod.price || 0).toLocaleString()})`,
+    value: prod._id,
+  })),
+);
+
+const categoryOptions = computed(() => [
+  { label: 'Select a category', value: '' },
+  ...((props.categories || []).map((c: any) => ({ label: c.name, value: c._id }))),
+]);
+
 const { createPack, updatePack } = useVendorPacks();
 const { showToast } = useCustomToast();
 
