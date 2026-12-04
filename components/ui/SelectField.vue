@@ -6,7 +6,7 @@
       :class="[disabled ? 'cursor-not-allowed opacity-50' : 'border-transparent', open ? 'border-[#FF5C1A] bg-white' : '']"
       :disabled="disabled"
       :aria-expanded="open"
-      @click="toggle"
+      @click.stop="toggle"
     >
       <span class="truncate" :class="selected ? 'font-medium text-gray-900' : 'text-gray-400'">
         {{ selected ? selected.label : placeholder }}
@@ -15,7 +15,7 @@
     </button>
 
     <Teleport to="body">
-      <div v-if="open" class="fixed inset-0 z-[120]" @click="close">
+      <div v-if="open" class="fixed inset-0 z-[999]" @click="close">
         <div
           class="absolute overflow-hidden rounded-xl border border-gray-100 bg-white shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)]"
           :style="panelStyle"

@@ -419,6 +419,8 @@ import { Plus, X, UploadCloud, Info, Trash2, Settings2, Edit2, Star, ImageIcon, 
 import Modal from '@/components/ui/Modal.vue';
 import AnimatedInput from '@/components/ui/AnimatedInput.vue';
 import SelectInput from '@/components/ui/SelectInput.vue';
+import UiSelectField from '@/components/ui/SelectField.vue';
+import UiDateField from '@/components/ui/DateField.vue';
 import { vendors_api } from '@/api_factory/modules/vendors';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useConfirmModal } from '@/composables/core/useConfirmModal';

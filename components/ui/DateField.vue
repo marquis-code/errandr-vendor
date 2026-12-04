@@ -5,14 +5,14 @@
       class="flex w-full items-center justify-between gap-2 rounded-lg border bg-gray-50 px-3 py-2 text-left text-base transition-all hover:border-gray-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF5C1A]/20"
       :class="[modelValue ? 'border-transparent' : 'border-transparent text-gray-400', open ? 'border-[#FF5C1A] bg-white' : '']"
       :aria-expanded="open"
-      @click="toggle"
+      @click.stop="toggle"
     >
       <span :class="modelValue ? 'font-medium text-gray-900' : ''">{{ label }}</span>
       <CalendarDays class="h-4 w-4 shrink-0 text-gray-400" />
     </button>
 
     <Teleport to="body">
-      <div v-if="open" class="fixed inset-0 z-[120]" @click="close">
+      <div v-if="open" class="fixed inset-0 z-[999]" @click="close">
         <div class="absolute rounded-xl border border-gray-100 bg-white p-3 shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)]" :style="panelStyle" @click.stop>
           <div class="mb-2 flex items-center justify-between">
             <button type="button" class="grid h-8 w-8 place-items-center rounded-full border border-gray-100 text-gray-600" @click="shift(-1)">
