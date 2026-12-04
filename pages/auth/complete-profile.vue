@@ -200,8 +200,8 @@
               </div>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'otp'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                <button type="button" @click="currentStep = 'otp'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">
                   Continue <ArrowRight class="w-4 h-4" />
                 </button>
               </div>
@@ -256,8 +256,8 @@
               </div>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'business'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">Continue <ArrowRight class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'business'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">Continue <ArrowRight class="w-4 h-4" /></button>
               </div>
             </form>
           </transition>
@@ -306,7 +306,7 @@
                     leave-from-class="opacity-100 translate-y-0"
                     leave-to-class="opacity-0 -translate-y-2"
                   >
-                    <div v-if="showCategoryDropdown" class="absolute z-50 w-full mt-2 bg-white rounded-xl border border-gray-25 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.1)] max-h-[300px] overflow-y-auto scrollbar-hide">
+                    <div v-if="showCategoryDropdown" class="mt-2 w-full bg-white rounded-xl border border-gray-200 max-h-[260px] overflow-y-auto scrollbar-hide">
                       <div v-if="filteredCategoryOptions.length === 0 && categorySearch.trim()" class="p-2">
                         <button type="button" @click="addCustomCategory" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gray-50 hover:bg-[#FF5C1A]/5 transition-all text-left group">
                           <div class="w-10 h-9 rounded-lg bg-[#FF5C1A]/10 text-[#FF5C1A] flex items-center justify-center group-hover:scale-105 transition-transform"><span class="text-lg font-bold">+</span></div>
@@ -446,8 +446,8 @@
               </transition>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'businessType'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">Continue <ArrowRight class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'businessType'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">Continue <ArrowRight class="w-4 h-4" /></button>
               </div>
             </form>
           </transition>
@@ -488,8 +488,8 @@
               </div>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'categories'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">Continue <ArrowRight class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'categories'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">Continue <ArrowRight class="w-4 h-4" /></button>
               </div>
             </form>
           </transition>
@@ -532,8 +532,8 @@
               </div>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'teamSize'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">Continue <ArrowRight class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'teamSize'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">Continue <ArrowRight class="w-4 h-4" /></button>
               </div>
             </form>
           </transition>
@@ -623,8 +623,8 @@
               </div>
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'locationType'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
-                <button type="submit" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98]">Continue <ArrowRight class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'locationType'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="submit" class="flex-1 h-11 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] shrink-0">Continue <ArrowRight class="w-4 h-4" /></button>
               </div>
             </form>
           </transition>
@@ -785,7 +785,7 @@
               <!-- <div v-if="error" class="p-3 bg-red-50 text-red-600 text-smfont-bold rounded-md flex items-center justify-center gap-2"><AlertCircle class="w-4 h-4 shrink-0" /> {{ error }}</div> -->
 
               <div class="flex gap-3 pt-4 mt-auto">
-                <button type="button" @click="currentStep = 'business'" class="w-14 h-14 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
+                <button type="button" @click="currentStep = 'business'" class="w-11 h-11 shrink-0 flex items-center justify-center bg-gray-50 hover:bg-gray-100 border border-gray-50 text-gray-600 rounded-md font-bold transition-all"><ArrowLeft class="w-4 h-4" /></button>
                 <button type="submit" :disabled="submitting || logoUploading" class="flex-1 py-2.5 bg-[#FF5C1A] hover:bg-[#E54D12] text-white rounded-md font-medium text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.98]">
                   <Loader2 v-if="submitting" class="animate-spin w-4 h-4" />
                   <span>{{ submitting ? 'Launching...' : 'Launch Store 🚀' }}</span>
