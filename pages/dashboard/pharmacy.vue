@@ -128,6 +128,7 @@ definePageMeta({ layout: 'vendor' });
 import { ChevronDown } from 'lucide-vue-next';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
+import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
 
 const { showToast } = useCustomToast();
 const threads = ref<any[]>([]);
@@ -210,9 +211,33 @@ const timeAgo = (stamp?: string) => {
   return `${Math.floor(h / 24)}d ago`;
 };
 
+/* Live: a question appears the moment it is asked, not on the next refresh tick. */
+const { socket, connectSocket } = useRealtimeSocket();
+
+const onRealtimeThread = (payload: any) => {
+  load();
+  loadPrescriptions();
+  showToast({
+    title: 'New medication question',
+    message: String(payload?.message || '').slice(0, 120),
+    toastType: 'info',
+  } as any);
+};
+
+watch(
+  socket,
+  (sock) => {
+    if (!sock) return;
+    sock.off('pharmacy:thread', onRealtimeThread);
+    sock.on('pharmacy:thread', onRealtimeThread);
+  },
+  { immediate: true },
+);
+
 let refreshTimer: any = null;
 
 onMounted(() => {
+  connectSocket();
   load();
   loadPrescriptions();
 
@@ -232,5 +257,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = null;
+  socket.value?.off('pharmacy:thread', onRealtimeThread);
 });
 </script>
