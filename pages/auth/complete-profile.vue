@@ -144,84 +144,57 @@
 
               <UiAnimatedInput v-model="vendor.description" type="textarea" label="Store Description" :rows="2" />
 
-              <!-- Store Platform Type (Compact 2x2 Grid with Campus Services Included) -->
-              <div class="space-y-2 mb-2">
+              <!-- Store Platform Type: five models, each one compact -->
+              <div class="space-y-2 mb-1">
                 <div class="flex items-center justify-between">
-                  <label class="block text-xs sm:text-sm font-bold text-gray-900">Store Platform Type</label>
-                  <span class="text-[11px] text-gray-400 font-medium">Select your model</span>
+                  <label class="block text-xs font-bold text-gray-900">Store platform type</label>
+                  <span class="text-[10.5px] text-gray-400 font-medium">Pick one</span>
                 </div>
-                
-                <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-                  <!-- Restaurant -->
-                  <div 
-                    @click="setPlatformType('restaurant')" 
-                    class="relative p-3 rounded-xl border cursor-pointer transition-all duration-200 flex flex-col justify-between"
-                    :class="vendor.vendorType === 'restaurant' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/20' : 'bg-white border-gray-200 hover:border-gray-300'"
-                  >
-                    <div class="flex items-center justify-between mb-2">
-                      <div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center text-sm">🍽️</div>
-                      <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="vendor.vendorType === 'restaurant' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'">
-                        <Check v-if="vendor.vendorType === 'restaurant'" class="w-2.5 h-2.5 text-white" />
-                      </div>
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-bold text-gray-900 leading-tight">Restaurant / Eatery</h4>
-                      <p class="text-[10px] text-gray-500 mt-0.5 leading-snug">Cooked food, pastries, takeaway packs</p>
-                    </div>
-                  </div>
 
-                  <!-- Campus Services (NEW: Nails, Hair, Fumigation, Laundry, Repairs) -->
-                  <div 
-                    @click="setPlatformType('service_provider')" 
-                    class="relative p-3 rounded-xl border cursor-pointer transition-all duration-200 flex flex-col justify-between"
-                    :class="vendor.businessType === 'service_provider' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/20' : 'bg-white border-gray-200 hover:border-gray-300'"
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    v-for="opt in platformTypes"
+                    :key="opt.key"
+                    type="button"
+                    class="group flex items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left transition-all"
+                    :class="isPlatformSelected(opt.key)
+                      ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/20'
+                      : 'bg-white border-gray-200 hover:border-gray-300'"
+                    @click="setPlatformType(opt.key)"
                   >
-                    <div class="flex items-center justify-between mb-2">
-                      <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-sm">💅</div>
-                      <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="vendor.businessType === 'service_provider' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'">
-                        <Check v-if="vendor.businessType === 'service_provider'" class="w-2.5 h-2.5 text-white" />
-                      </div>
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-bold text-gray-900 leading-tight">Campus Services</h4>
-                      <p class="text-[10px] text-gray-500 mt-0.5 leading-snug">Nails, hair, laundry, fumigation, repairs</p>
-                    </div>
-                  </div>
+                    <span
+                      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                      :class="isPlatformSelected(opt.key) ? 'bg-[#FF5C1A] text-white' : 'bg-gray-50 text-gray-500'"
+                    >
+                      <component :is="opt.icon" class="w-[15px] h-[15px]" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-[11.5px] font-bold leading-tight text-gray-900">{{ opt.label }}</span>
+                      <span class="mt-0.5 block truncate text-[9.5px] leading-tight text-gray-500">{{ opt.hint }}</span>
+                    </span>
+                    <span
+                      class="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border"
+                      :class="isPlatformSelected(opt.key) ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'"
+                    >
+                      <Check v-if="isPlatformSelected(opt.key)" class="h-2 w-2 text-white" />
+                    </span>
+                  </button>
+                </div>
 
-                  <!-- Mini-Mart -->
-                  <div 
-                    @click="setPlatformType('mini-mart')" 
-                    class="relative p-3 rounded-xl border cursor-pointer transition-all duration-200 flex flex-col justify-between"
-                    :class="vendor.vendorType === 'mini-mart' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/20' : 'bg-white border-gray-200 hover:border-gray-300'"
-                  >
-                    <div class="flex items-center justify-between mb-2">
-                      <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">🛒</div>
-                      <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="vendor.vendorType === 'mini-mart' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'">
-                        <Check v-if="vendor.vendorType === 'mini-mart'" class="w-2.5 h-2.5 text-white" />
-                      </div>
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-bold text-gray-900 leading-tight">Mini-Mart & Groceries</h4>
-                      <p class="text-[10px] text-gray-500 mt-0.5 leading-snug">Provisions, drinks, hostel supplies</p>
-                    </div>
-                  </div>
-
-                  <!-- Single Category Retail -->
-                  <div 
-                    @click="setPlatformType('single-category')" 
-                    class="relative p-3 rounded-xl border cursor-pointer transition-all duration-200 flex flex-col justify-between"
-                    :class="vendor.vendorType === 'single-category' ? 'bg-[#FF5C1A]/5 border-[#FF5C1A] ring-1 ring-[#FF5C1A]/20' : 'bg-white border-gray-200 hover:border-gray-300'"
-                  >
-                    <div class="flex items-center justify-between mb-2">
-                      <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">🛍️</div>
-                      <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="vendor.vendorType === 'single-category' ? 'border-[#FF5C1A] bg-[#FF5C1A]' : 'border-gray-300'">
-                        <Check v-if="vendor.vendorType === 'single-category'" class="w-2.5 h-2.5 text-white" />
-                      </div>
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-bold text-gray-900 leading-tight">Boutique & Retail</h4>
-                      <p class="text-[10px] text-gray-500 mt-0.5 leading-snug">Fashion, cosmetics, shoes, gadgets</p>
-                    </div>
+                <!-- A pharmacy is regulated: the licence is part of the signup, not a later favour -->
+                <div
+                  v-if="vendor.vendorType === 'pharmacy'"
+                  class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3"
+                >
+                  <p class="text-[11px] font-bold text-emerald-900">Pharmacy licence</p>
+                  <p class="text-[10px] leading-snug text-emerald-800/80">
+                    Required by PCN. A pharmacist checks these before your store can sell.
+                  </p>
+                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input v-model="vendor.pharmacyLicence.pcnPremisesLicence" type="text" placeholder="PCN premises licence number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.superintendentPharmacist" type="text" placeholder="Superintendent pharmacist" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.superintendentRegNumber" type="text" placeholder="Registration number" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
+                    <input v-model="vendor.pharmacyLicence.licenceExpiresAt" type="date" class="w-full rounded-lg border border-emerald-200 bg-white px-2.5 py-2 text-[11.5px] font-medium outline-none focus:border-emerald-500" />
                   </div>
                 </div>
               </div>
@@ -914,7 +887,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
-import { Loader2, ArrowRight, ArrowLeft, Store, Check, ImageIcon, X, CheckCircle, AlertCircle, Mail, HelpCircle, MapPin, GraduationCap, Clock3, Info } from 'lucide-vue-next'
+import { Loader2, ArrowRight, ArrowLeft, Store, Check, ImageIcon, X, CheckCircle, AlertCircle, Mail, HelpCircle, MapPin, GraduationCap, Clock3, Info, UtensilsCrossed, Sparkles, ShoppingCart, Shirt, Pill } from 'lucide-vue-next'
 import confetti from 'canvas-confetti'
 import { useAuth } from '@/composables/modules/auth'
 import { useUser } from '@/composables/modules/auth/user'
@@ -1041,7 +1014,8 @@ const formatReferralCode = () => {
 const vendor = reactive({
   storeName: '', description: '', address: '', subdomain: '',
   businessType: 'physical_product' as 'physical_product' | 'service_provider' | 'hybrid',
-  vendorType: 'restaurant' as 'restaurant' | 'mini-mart' | 'single-category' | 'service_provider',
+  vendorType: 'restaurant' as 'restaurant' | 'mini-mart' | 'single-category' | 'service_provider' | 'pharmacy',
+  pharmacyLicence: { pcnPremisesLicence: '', superintendentPharmacist: '', superintendentRegNumber: '', licenceExpiresAt: '' },
   category: '',
   teamSize: '1',
   serviceLocation: 'physical_location' as 'physical_location' | 'delivery_only' | 'software',
@@ -1057,7 +1031,20 @@ const vendor = reactive({
   bankDetails: { bankCode: '', bankName: '', accountNumber: '', accountName: '' },
 })
 
-const setPlatformType = (type: 'restaurant' | 'service_provider' | 'mini-mart' | 'single-category') => {
+const platformTypes = [
+  { key: 'restaurant', label: 'Restaurant / Eatery', hint: 'Cooked food, pastries, packs', icon: UtensilsCrossed },
+  { key: 'service_provider', label: 'Campus Services', hint: 'Nails, hair, laundry, repairs', icon: Sparkles },
+  { key: 'mini-mart', label: 'Mini-Mart & Groceries', hint: 'Provisions, drinks, supplies', icon: ShoppingCart },
+  { key: 'single-category', label: 'Boutique & Retail', hint: 'Fashion, cosmetics, gadgets', icon: Shirt },
+  { key: 'pharmacy', label: 'Pharmacy', hint: 'OTC and prescription medicines', icon: Pill },
+] as const
+
+const isPlatformSelected = (key: string) => {
+  if (key === 'service_provider') return vendor.businessType === 'service_provider'
+  return vendor.vendorType === key
+}
+
+const setPlatformType = (type: 'restaurant' | 'service_provider' | 'mini-mart' | 'single-category' | 'pharmacy') => {
   // 'service_provider' is a BusinessType, not a VendorType. Writing it into vendorType was
   // an invalid enum value that the API could only reinterpret — which is how a fumigation
   // business ended up stored as a restaurant.
@@ -1072,6 +1059,15 @@ const setPlatformType = (type: 'restaurant' | 'service_provider' | 'mini-mart' |
 
   vendor.vendorType = type
   vendor.businessType = 'physical_product'
+
+  // A pharmacy is a regulated physical store: default its category so the catalogue and checkout treat it as one.
+  if (type === 'pharmacy') {
+    vendor.requiresPrepTime = false
+    vendor.requiresTakeawayPack = false
+    if (!selectedCategories.value.includes('pharmacy')) {
+      selectedCategories.value = ['pharmacy']
+    }
+  }
 }
 
 const handleAddressSelect = (data: { address: string, coordinates: [number, number] }) => {
@@ -1339,7 +1335,20 @@ const handleStep2 = () => {
   if (!vendor.subdomain) { valErrors.subdomain = 'Required'; return }
   else if (vendor.subdomain.length < 3) { valErrors.subdomain = 'Min 3 characters'; return }
   else if (subdomainAvailable.value === false) { valErrors.subdomain = 'Subdomain is not available'; return }
-  
+
+  // A pharmacy cannot proceed without the two identifiers a PCN check starts from.
+  if (vendor.vendorType === 'pharmacy') {
+    const licence = vendor.pharmacyLicence
+    if (!licence.pcnPremisesLicence.trim() || !licence.superintendentPharmacist.trim()) {
+      showToast({
+        title: 'Pharmacy licence needed',
+        message: 'Add the PCN premises licence number and superintendent pharmacist before continuing.',
+        toastType: 'error',
+      })
+      return
+    }
+  }
+
   currentStep.value = 'businessType'
 }
 
@@ -1418,6 +1427,18 @@ const handleFinalSubmit = async () => {
       operatingHours: vendor.operatingHours,
       location: vendor.location,
     }
+
+    if (vendor.vendorType === 'pharmacy') {
+      payload.category = 'pharmacy'
+      payload.pharmacyLicence = {
+        pcnPremisesLicence: vendor.pharmacyLicence.pcnPremisesLicence.trim(),
+        superintendentPharmacist: vendor.pharmacyLicence.superintendentPharmacist.trim(),
+        superintendentRegNumber: vendor.pharmacyLicence.superintendentRegNumber.trim(),
+        licenceExpiresAt: vendor.pharmacyLicence.licenceExpiresAt || null,
+      }
+      payload.handlesColdChain = true
+    }
+
     if (logoUrl.value) payload.logo = logoUrl.value
     if (vendor.isStudentBusiness) { payload.matricNumber = vendor.matricNumber; payload.university = vendor.university }
 
