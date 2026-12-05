@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto w-full max-w-6xl space-y-5 px-4 pb-24 pt-2 sm:px-6">
+  <div class="mx-auto w-full max-w-6xl space-y-4 pb-24 pt-1 sm:space-y-5 sm:px-6">
     <!-- Header: the numbers live in the title row, not in two cards that take a screen above the work. -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
