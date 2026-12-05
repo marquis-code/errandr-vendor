@@ -251,6 +251,39 @@
             </div>
           </div>
 
+          <!-- A paid call or visit is a session with a time, not a thread that never ends. -->
+          <div v-if="t.consultation" class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] font-black text-emerald-900">
+                  {{ t.consultation.mode === 'call' ? 'Phone consultation' : t.consultation.mode === 'in_person' ? 'In-person visit' : 'Chat consultation' }}
+                  · {{ t.consultation.minutes }} min
+                </p>
+                <p class="mt-0.5 text-[10.5px] text-emerald-800">
+                  <span v-if="t.consultation.scheduledAt">{{ formatWhen(t.consultation.scheduledAt) }} · </span>
+                  <span class="font-bold uppercase">{{ t.consultation.status }}</span>
+                  <span v-if="t.consultation.amount"> · ₦{{ Number(t.consultation.amount).toLocaleString() }}</span>
+                  <span v-if="t.consultation.mode === 'in_person' && t.consultation.checkInCode"> · code {{ t.consultation.checkInCode }}</span>
+                </p>
+                <p v-if="t.consultation.checkedInAt" class="text-[10px] font-bold text-emerald-700">
+                  Checked in {{ formatWhen(t.consultation.checkedInAt) }}
+                </p>
+              </div>
+              <div class="flex shrink-0 flex-col gap-1">
+                <button
+                  v-if="t.consultation.mode !== 'chat' && t.consultation.status === 'paid'"
+                  class="rounded-md bg-emerald-600 px-2.5 py-1.5 text-[10.5px] font-bold text-white"
+                  @click="startSession(t)"
+                >Start session</button>
+                <button
+                  v-if="t.consultation.mode !== 'chat' && t.consultation.status === 'in_progress'"
+                  class="rounded-md bg-gray-900 px-2.5 py-1.5 text-[10.5px] font-bold text-white"
+                  @click="completeSession(t)"
+                >Complete</button>
+              </div>
+            </div>
+          </div>
+
           <div v-if="t.customer?.phone" class="text-[11px] text-gray-500">
             Customer phone: <span class="font-mono font-semibold text-gray-700">{{ t.customer.phone }}</span>
           </div>
@@ -601,6 +634,32 @@ const closing = ref<string | null>(null);
  * Asked first, because closing is visible to the customer and cannot be undone — the transcript stays, but neither side can add to
  * it. If they still need help they start a new question.
  */
+const formatWhen = (value: any) => {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+const startSession = async (t: any) => {
+  try {
+    await api.post(`/consultations/${t._id}/start`, {});
+    await load();
+    showToast({ title: 'Session started', message: 'The clock and the record both begin now.', toastType: 'success' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not start', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  }
+};
+
+const completeSession = async (t: any) => {
+  try {
+    await api.post(`/consultations/${t._id}/complete`, {});
+    await load();
+    showToast({ title: 'Consultation completed', message: 'Recorded as delivered.', toastType: 'success' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not complete', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  }
+};
+
 const closeThread = async (t: any) => {
   const ok = await confirm({
     title: 'Close this conversation?',
