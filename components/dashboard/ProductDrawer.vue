@@ -122,7 +122,9 @@
     <Transition name="slide-fade">
      <div v-if="form.trackStock" class="space-y-4">
       <div>
-       <label class="text-sm font-semibold text-gray-800 block mb-1.5">In stock ({{ requiresPrepTime || requiresTakeawayPack || usesMenuApi ? 'Portions' : 'Units' }})</label>
+       <label class="text-sm font-semibold text-gray-800 block mb-1.5">
+         In stock ({{ requiresPrepTime || requiresTakeawayPack || usesMenuApi ? 'Portions' : form.allowLooseSale ? 'Packs' : 'Units' }})
+       </label>
        <input type="number" v-model.number="form.stockQuantity" placeholder="e.g. 50" class="w-full px-3 py-2 bg-gray-50 border border-transparent hover:border-gray-200 focus:bg-white rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-[#FF5C1A]/20 focus:border-[#FF5C1A] transition-all" />
       </div>
      </div>
@@ -412,6 +414,37 @@
 
      <div v-if="form.allowLooseSale" class="grid grid-cols-2 gap-3">
        <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+           Minimum loose sale ({{ form.looseUnitLabel || 'units' }})
+         </label>
+         <input
+           v-model.number="form.minLooseQty"
+           type="number"
+           min="1"
+           placeholder="1"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+         <p class="mt-1 text-[10px] text-gray-400">A pharmacy may refuse to count out a single tablet.</p>
+       </div>
+       <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+           Units in stock ({{ form.looseUnitLabel || 'units' }})
+         </label>
+         <input
+           v-model.number="form.stockUnits"
+           type="number"
+           min="0"
+           placeholder="e.g. 60"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+         <p class="mt-1 text-[10px] text-gray-400">
+           Counted in {{ form.looseUnitLabel || 'units' }}, not packs — selling 5 of 20 leaves 15.
+         </p>
+       </div>
+     </div>
+
+     <div v-if="form.allowLooseSale" class="grid grid-cols-2 gap-3">
+       <div>
          <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Loose unit name</label>
          <input
            v-model="form.looseUnitLabel"
@@ -596,6 +629,8 @@ const form = reactive({
  allowLooseSale: false,
  looseUnitPrice: 0,
  looseUnitLabel: '',
+ minLooseQty: 1,
+ stockUnits: null as number | null,
  minimumAge: null as number | null,
  isAvailable: true,
  isFeatured: false,
