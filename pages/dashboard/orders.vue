@@ -111,7 +111,14 @@
 
  <!-- Items List -->
  <div class="space-y-4">
- <h4 class="text-sm font-bold uppercase tracking-wider text-gray-400 px-1">Order Items</h4>
+ <div class="flex items-center justify-between px-1">
+  <h4 class="text-sm font-bold uppercase tracking-wider text-gray-400">Order Items</h4>
+  <!-- The pack the customer paid for: the vendor needs it before sealing the order, not after a call. -->
+  <span v-if="selectedOrder.selectedPack?.name" class="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF3ED] px-2.5 py-1 text-[11px] font-bold text-[#FF5C1A]">
+   {{ selectedOrder.selectedPack.name }}
+   <span class="text-[10px] font-semibold text-[#B4693C]">₦{{ Number(selectedOrder.selectedPack.price || 0).toLocaleString() }}</span>
+  </span>
+ </div>
  <div class="space-y-3">
  <div v-for="group in groupedOrderItems" :key="group.name" class="space-y-3">
  <h5 v-if="group.name !== 'Other Items' || groupedOrderItems.length > 1" class="text-[11px] font-bold text-gray-400 uppercase  pl-1 mt-4">{{ group.name }}</h5>
