@@ -51,6 +51,21 @@
         </a>
         <p v-else class="text-[11px] text-gray-500">No image attached.</p>
 
+        <!-- Proof for the customer: the sealed pack, photographed before it leaves the counter. -->
+        <div class="rounded-xl border border-amber-200 bg-white p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-gray-800">Sealed pack photo</p>
+              <p class="text-[10px] text-gray-500">The customer sees this before it arrives.</p>
+            </div>
+            <label class="shrink-0 cursor-pointer rounded-lg border border-amber-300 px-2.5 py-1.5 text-[10.5px] font-bold text-amber-800">
+              {{ uploadingProof === o.id ? 'Uploading…' : 'Attach' }}
+              <input type="file" accept="image/*" class="hidden" :disabled="uploadingProof === o.id" @change="uploadProof(o, $event)" />
+            </label>
+          </div>
+          <img v-if="proofByOrder[o.id]" :src="proofByOrder[o.id]" alt="Sealed pack" class="mt-2 max-h-32 rounded-lg object-cover" />
+        </div>
+
         <input v-model="rxNotes[o.id]" placeholder="Note (required to reject)"
           class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500" />
 
@@ -238,6 +253,36 @@ const loadPrescriptions = async () => {
     const res = await api.get('/pharmacy-chat/vendor/prescriptions');
     prescriptions.value = res.data?.orders || [];
   } catch { prescriptions.value = []; }
+};
+
+const uploadingProof = ref<string | null>(null);
+const proofByOrder = reactive<Record<string, string>>({});
+
+const uploadProof = async (order: any, event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    showToast({ title: 'Not an image', message: 'Attach a photo of the sealed pack.', toastType: 'error' } as any);
+    return;
+  }
+
+  uploadingProof.value = order.id;
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const up = await api.post('/uploads/image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    const url = up?.data?.url || up?.data?.secure_url;
+    if (!url) throw new Error('no url');
+    await api.post(`/pharmacy-chat/vendor/prescriptions/${order.id}/proof`, { image: url });
+    proofByOrder[order.id] = url;
+    showToast({ title: 'Photo attached', message: 'The customer has been told.', toastType: 'success' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not attach', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  } finally {
+    uploadingProof.value = null;
+  }
 };
 
 const review = async (order: any, decision: 'approved' | 'rejected') => {

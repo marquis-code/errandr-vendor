@@ -372,6 +372,14 @@
 
      <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
        <span class="min-w-0">
+         <span class="block text-xs font-semibold text-gray-800">Sell discreetly</span>
+         <span class="block text-[10.5px] text-gray-500">Item names are hidden from notifications, riders and WhatsApp for this order.</span>
+       </span>
+       <UiToggleSwitch v-model="form.isSensitive" label="Sell discreetly" on-class="bg-violet-600" focus-ring="focus:ring-violet-500/30" />
+     </div>
+
+     <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
+       <span class="min-w-0">
          <span class="block text-xs font-semibold text-gray-800">Needs cold chain</span>
          <span class="block text-[10.5px] text-gray-500">Riders without an insulated bag cannot accept it.</span>
        </span>
@@ -519,6 +527,7 @@ const form = reactive({
  expiryDate: '' as string,
  nafdacNumber: '',
  isColdChain: false,
+  isSensitive: false,
  minimumAge: null as number | null,
  isAvailable: true,
  isFeatured: false,
