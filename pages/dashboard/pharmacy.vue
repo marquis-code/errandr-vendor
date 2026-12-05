@@ -255,13 +255,12 @@
                 <p v-if="t.consultation.checkedInAt" class="text-[10px] font-bold text-emerald-700">
                   Checked in {{ formatWhen(t.consultation.checkedInAt) }}
                 </p>
-                <a
-                  v-if="t.consultation.videoLink"
-                  :href="t.consultation.videoLink"
-                  target="_blank"
-                  rel="noopener"
+                <button
+                  v-if="t.consultation.videoRoom"
+                  type="button"
                   class="mt-1 inline-flex items-center gap-1 rounded-md bg-[#0B5FFF] px-2 py-1 text-[10px] font-bold text-white"
-                >Join video room</a>
+                  @click="joinVideo(t)"
+                >Join video room</button>
               </div>
               <div class="flex shrink-0 flex-col gap-1">
                 <button
@@ -735,6 +734,17 @@ const closing = ref<string | null>(null);
  * Asked first, because closing is visible to the customer and cannot be undone — the transcript stays, but neither side can add to
  * it. If they still need help they start a new question.
  */
+const joinVideo = async (t: any) => {
+  try {
+    const res = await api.get(`/consultations/${t._id}/join`);
+    const url = res?.data?.url;
+    if (url) window.open(url, '_blank', 'noopener');
+    else showToast({ title: 'Video unavailable', message: 'No room is attached to this session.', toastType: 'error' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not open the room', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  }
+};
+
 const formatWhen = (value: any) => {
   if (!value) return '';
   const d = new Date(value);
