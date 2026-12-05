@@ -370,6 +370,69 @@
        </div>
      </div>
 
+     <!-- How it is sold. A pack of 20, or five tablets from it. -->
+     <div class="grid grid-cols-2 gap-3">
+       <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Sold as</label>
+         <div class="mt-1">
+           <UiSelectField
+             v-model="form.saleUnit"
+             :options="[
+               { label: 'Pack', value: 'pack' },
+               { label: 'Sachet', value: 'sachet' },
+               { label: 'Strip', value: 'strip' },
+               { label: 'Bottle', value: 'bottle' },
+               { label: 'Vial', value: 'vial' },
+               { label: 'Tube', value: 'tube' },
+               { label: 'Piece', value: 'piece' },
+             ]"
+             placeholder="Sold as"
+           />
+         </div>
+       </div>
+       <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Units in one pack</label>
+         <input
+           v-model.number="form.unitsPerPack"
+           type="number"
+           min="1"
+           placeholder="20"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+       </div>
+     </div>
+
+     <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
+       <span class="min-w-0">
+         <span class="block text-xs font-semibold text-gray-800">Allow loose sale</span>
+         <span class="block text-[10.5px] text-gray-500">Sell a few tablets, not only the sealed pack.</span>
+       </span>
+       <UiToggleSwitch v-model="form.allowLooseSale" label="Allow loose sale" on-class="bg-emerald-600" focus-ring="focus:ring-emerald-500/30" />
+     </div>
+
+     <div v-if="form.allowLooseSale" class="grid grid-cols-2 gap-3">
+       <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Loose unit name</label>
+         <input
+           v-model="form.looseUnitLabel"
+           type="text"
+           placeholder="tablet"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+       </div>
+       <div>
+         <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Price per unit (₦)</label>
+         <input
+           v-model.number="form.looseUnitPrice"
+           type="number"
+           min="0"
+           :placeholder="suggestedLoosePrice"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+         <p class="mt-1 text-[10px] text-gray-400">Leave 0 to use {{ suggestedLoosePrice }} (pack ÷ units).</p>
+       </div>
+     </div>
+
      <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
        <span class="min-w-0">
          <span class="block text-xs font-semibold text-gray-800">Sell discreetly</span>
@@ -528,6 +591,11 @@ const form = reactive({
  nafdacNumber: '',
  isColdChain: false,
   isSensitive: false,
+ saleUnit: 'pack',
+ unitsPerPack: 1,
+ allowLooseSale: false,
+ looseUnitPrice: 0,
+ looseUnitLabel: '',
  minimumAge: null as number | null,
  isAvailable: true,
  isFeatured: false,
@@ -535,6 +603,11 @@ const form = reactive({
  images: [] as string[],
  videos: [] as string[],
  isPackagingFeeIncluded: false
+});
+
+const suggestedLoosePrice = computed(() => {
+  const units = Math.max(1, Number(form.unitsPerPack) || 1);
+  return Math.max(1, Math.round((Number(form.pricePerPortion) || 0) / units));
 });
 
 const addPackOption = () => form.packOptions.push({ name: '', price: 0 });
