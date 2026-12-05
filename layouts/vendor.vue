@@ -161,7 +161,7 @@
 
     <!-- Mobile Sidebar (LEFT side) -->
     <Transition name="slide">
-      <aside v-if="showMobileMenu" class="lg:hidden w-72 bg-white min-h-screen fixed left-0 top-0 z-50 flex flex-col border-r border-gray-100">
+      <aside v-if="showMobileMenu" class="lg:hidden w-72 h-[100dvh] bg-white fixed inset-y-0 left-0 top-0 bottom-0 z-50 flex flex-col overflow-hidden border-r border-gray-100">
         <!-- Header -->
         <div class="px-4 py-3 flex items-center justify-between border-b border-gray-100">
           <div class="flex items-center gap-2">
@@ -203,7 +203,7 @@
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
+        <nav class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-0.5">
           <NuxtLink
             v-for="item in [...navItems.main, ...navItems.more]"
             :key="item.path"
@@ -218,7 +218,7 @@
         </nav>
 
         <!-- Logout -->
-        <div class="px-3 py-3 border-t border-gray-100">
+        <div class="shrink-0 border-t border-gray-100 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
           <button @click="handleLogoutClick" class="flex items-center w-full px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
             <LogOut class="w-[18px] h-[18px] mr-3" /> Log Out
           </button>
