@@ -28,36 +28,15 @@
       </div>
     </div>
 
-    <!-- What the pharmacist charges for time. Sold by the block, paid before the conversation starts. -->
+    <!-- What the pharmacist charges for time. Managed in a modal: this is configuration, not a queue. -->
     <section class="rounded-2xl border border-gray-100 bg-white">
       <div class="flex items-center justify-between gap-2 border-b border-gray-50 px-4 py-3">
         <div>
           <h2 class="text-sm font-black text-gray-900">Consultations</h2>
           <p class="mt-0.5 text-[11px] text-gray-500">Charge for a pharmacist's time, or offer it free.</p>
         </div>
-        <button class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:bg-gray-50"
-          @click="showConsultForm = !showConsultForm">
-          {{ showConsultForm ? 'Cancel' : 'Add' }}
-        </button>
-      </div>
-
-      <div v-if="showConsultForm" class="space-y-2 border-b border-gray-50 px-4 py-3">
-        <input v-model="consultForm.title" placeholder="e.g. 15-minute medication review"
-          class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-emerald-500" />
-        <div class="grid grid-cols-3 gap-2">
-          <input v-model.number="consultForm.durationMinutes" type="number" min="5" max="240" placeholder="Minutes"
-            class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500" />
-          <input v-model.number="consultForm.price" type="number" min="0" placeholder="Price ₦"
-            class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500" />
-          <select v-model="consultForm.mode" class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500">
-            <option value="chat">Chat</option>
-            <option value="call">Call</option>
-            <option value="in_person">In person</option>
-          </select>
-        </div>
-        <button class="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-50"
-          :disabled="savingConsult" @click="createConsultation">
-          {{ savingConsult ? 'Saving…' : 'Add consultation' }}
+        <button class="rounded-lg bg-gray-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-gray-800" @click="openConsultModal()">
+          Add
         </button>
       </div>
 
@@ -67,16 +46,21 @@
 
       <div v-for="c in consultations" :key="c._id" class="flex items-center justify-between gap-3 border-t border-gray-50 px-4 py-2.5">
         <div class="min-w-0">
-          <p class="truncate text-[12.5px] font-bold text-gray-900">{{ c.title }}</p>
+          <p class="truncate text-[12.5px] font-bold text-gray-900">
+            {{ c.title }}
+            <span v-if="!c.isActive" class="ml-1 rounded bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-gray-500">paused</span>
+          </p>
           <p class="text-[10.5px] text-gray-500">
-            {{ c.durationMinutes }} min · {{ c.mode }} ·
+            {{ c.durationMinutes }} min · {{ c.mode === 'in_person' ? 'in person' : c.mode }} ·
             {{ Number(c.price) > 0 ? '₦' + Number(c.price).toLocaleString() : 'Free' }}
           </p>
         </div>
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1.5">
           <button class="rounded-md border border-gray-200 px-2 py-1 text-[10.5px] font-bold text-gray-600"
             @click="toggleConsultation(c)">{{ c.isActive ? 'Pause' : 'Activate' }}</button>
-          <button class="rounded-md px-1.5 py-1 text-[10.5px] font-bold text-rose-600" @click="deleteConsultation(c)">×</button>
+          <button class="rounded-md border border-gray-200 px-2 py-1 text-[10.5px] font-bold text-gray-700"
+            @click="openConsultModal(c)">Edit</button>
+          <button class="rounded-md px-1.5 py-1 text-[10.5px] font-bold text-rose-600" @click="deleteConsultation(c)">Delete</button>
         </div>
       </div>
     </section>
@@ -347,6 +331,75 @@
         </div>
       </div>
     </div>
+    <!-- Add or edit a consultation -->
+    <Teleport to="body">
+      <div v-if="consultModalOpen" class="fixed inset-0 z-[240] flex items-end justify-center sm:items-center">
+        <div class="absolute inset-0 bg-gray-900/50" @click="consultModalOpen = false" />
+        <div class="relative w-full max-w-md rounded-t-3xl bg-white p-4 sm:rounded-3xl">
+          <div class="mb-3 flex items-start justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Pharmacist time</p>
+              <h3 class="text-sm font-black text-gray-900">{{ editingConsult ? 'Edit consultation' : 'New consultation' }}</h3>
+            </div>
+            <button class="rounded-full bg-gray-50 p-2 text-gray-500" aria-label="Close" @click="consultModalOpen = false">
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Title</label>
+          <input v-model="consultForm.title" placeholder="e.g. 15-minute medication review"
+            class="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Minutes</label>
+              <input v-model.number="consultForm.durationMinutes" type="number" min="5" max="240"
+                class="mt-1 w-full rounded-lg border border-gray-200 px-2.5 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Price (₦)</label>
+              <input v-model.number="consultForm.price" type="number" min="0" placeholder="0 = free"
+                class="mt-1 w-full rounded-lg border border-gray-200 px-2.5 py-2.5 text-sm outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-gray-500">How it happens</label>
+            <div class="mt-1">
+              <UiSelectField
+                v-model="consultForm.mode"
+                :options="[
+                  { label: 'Chat', value: 'chat' },
+                  { label: 'Phone call', value: 'call' },
+                  { label: 'In person', value: 'in_person' },
+                ]"
+                placeholder="Mode"
+              />
+            </div>
+            <p class="mt-1 text-[10px] text-gray-400">
+              Chat starts immediately. A call or visit asks the student for a time, and an in-person booking gets a check-in code.
+            </p>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
+            <span class="text-[11.5px] font-bold text-gray-700">Visible to students</span>
+            <button type="button" role="switch" :aria-checked="consultForm.isActive"
+              class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+              :class="consultForm.isActive ? 'bg-emerald-600' : 'bg-gray-300'"
+              @click="consultForm.isActive = !consultForm.isActive">
+              <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
+                :class="consultForm.isActive ? 'translate-x-[22px]' : 'translate-x-0.5'" />
+            </button>
+          </div>
+
+          <button class="mt-4 w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white disabled:opacity-50"
+            :disabled="savingConsult" @click="saveConsultation">
+            {{ savingConsult ? 'Saving…' : editingConsult ? 'Save changes' : 'Add consultation' }}
+          </button>
+        </div>
+      </div>
+    </Teleport>
+
   </div>
 </template>
 
@@ -354,7 +407,8 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
 definePageMeta({ layout: 'vendor' });
-import { ChevronDown, ImagePlus } from 'lucide-vue-next';
+import { ChevronDown, ImagePlus, X } from 'lucide-vue-next';
+import UiSelectField from '@/components/ui/SelectField.vue';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import { useRealtimeSocket } from '@/composables/core/useRealtimeSocket';
@@ -379,9 +433,10 @@ const loadPrescriptions = async () => {
 
 /* ── Consultations ───────────────────────────────────────────────────────── */
 const consultations = ref<any[]>([]);
-const showConsultForm = ref(false);
+const consultModalOpen = ref(false);
+const editingConsult = ref<any>(null);
 const savingConsult = ref(false);
-const consultForm = reactive({ title: '', durationMinutes: 15, price: 1000, mode: 'chat' });
+const consultForm = reactive({ title: '', durationMinutes: 15, price: 1000, mode: 'chat', isActive: true });
 
 const loadConsultations = async () => {
   try {
@@ -392,20 +447,45 @@ const loadConsultations = async () => {
   }
 };
 
-const createConsultation = async () => {
+const openConsultModal = (existing?: any) => {
+  editingConsult.value = existing || null;
+  Object.assign(consultForm, {
+    title: existing?.title || '',
+    durationMinutes: Number(existing?.durationMinutes) || 15,
+    price: Number(existing?.price) ?? 1000,
+    mode: existing?.mode || 'chat',
+    isActive: existing ? existing.isActive !== false : true,
+  });
+  consultModalOpen.value = true;
+};
+
+const saveConsultation = async () => {
   if (!consultForm.title.trim()) {
     showToast({ title: 'Name it', message: 'Give the consultation a title.', toastType: 'error' } as any);
     return;
   }
   savingConsult.value = true;
   try {
-    await api.post('/consultations/vendor', { ...consultForm, price: Number(consultForm.price) || 0 });
-    showConsultForm.value = false;
-    consultForm.title = '';
+    const payload = {
+      title: consultForm.title.trim(),
+      durationMinutes: Number(consultForm.durationMinutes) || 15,
+      price: Number(consultForm.price) || 0,
+      mode: consultForm.mode,
+      isActive: consultForm.isActive,
+    };
+
+    if (editingConsult.value?._id) {
+      await api.patch(`/consultations/vendor/${editingConsult.value._id}`, payload);
+    } else {
+      await api.post('/consultations/vendor', payload);
+    }
+
+    consultModalOpen.value = false;
+    editingConsult.value = null;
     await loadConsultations();
-    showToast({ title: 'Added', message: 'Students can book it now.', toastType: 'success' } as any);
+    showToast({ title: 'Saved', message: 'Your storefront shows it immediately.', toastType: 'success' } as any);
   } catch (e: any) {
-    showToast({ title: 'Could not add', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+    showToast({ title: 'Could not save', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
   } finally {
     savingConsult.value = false;
   }
@@ -421,11 +501,21 @@ const toggleConsultation = async (c: any) => {
 };
 
 const deleteConsultation = async (c: any) => {
+  const confirmed = await confirm({
+    title: 'Delete this consultation?',
+    message: `${c.title} will be removed from your storefront. Students who already booked keep their session.`,
+    confirmText: 'Delete',
+    cancelText: 'Keep it',
+    variant: 'danger',
+  });
+  if (!confirmed) return;
+
   try {
     await api.delete(`/consultations/vendor/${c._id}`);
     consultations.value = consultations.value.filter((x: any) => x._id !== c._id);
+    showToast({ title: 'Deleted', message: 'It is no longer offered.', toastType: 'success' } as any);
   } catch {
-    showToast({ title: 'Could not remove', message: 'Try again', toastType: 'error' } as any);
+    showToast({ title: 'Could not delete', message: 'Try again', toastType: 'error' } as any);
   }
 };
 
