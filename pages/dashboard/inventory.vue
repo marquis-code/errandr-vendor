@@ -362,20 +362,27 @@ const adjustStock = async (item: any, delta: number) => {
   if (!item?._id || adjustingStock.value) return;
   adjustingStock.value = item._id;
 
-  const before = Number(item.stockUnits ?? item.stockQuantity ?? 0);
-  const optimistic = Math.max(0, before + delta);
-  if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = optimistic;
-  else item.stockQuantity = optimistic;
+  /*
+   * The buttons mean "one of whatever you count". A pack-tracked product moves by packs × unitsPerPack; a unit-tracked one moves by units. Sending a raw +1 for a
+   * 24-tablet pack used to leave the pack count at zero, so the row still read "Out of stock" after a successful restock.
+   */
+  const perPack = Math.max(1, Number(item.unitsPerPack) || 1);
+  const tracksUnits = item.stockUnits !== null && item.stockUnits !== undefined;
+  const unitsDelta = tracksUnits ? delta : delta * perPack;
+
+  const before = tracksUnits ? Number(item.stockUnits) : Number(item.stockQuantity ?? 0);
+  if (tracksUnits) item.stockUnits = Math.max(0, before + delta);
+  else item.stockQuantity = Math.max(0, before + delta);
 
   try {
-    const res = await api.put(`/products/${item._id}/stock`, { delta });
+    const res = await api.put(`/products/${item._id}/stock`, { delta: unitsDelta });
     if (res?.data?.stockUnits !== undefined) {
-      if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = res.data.stockUnits;
-      else item.stockQuantity = res.data.packs ?? optimistic;
+      item.stockUnits = res.data.stockUnits;
+      if (res.data.packs !== undefined) item.stockQuantity = res.data.packs;
     }
   } catch (e: any) {
     // Put the shelf back the way it was, so the screen never lies about stock.
-    if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = before;
+    if (tracksUnits) item.stockUnits = before;
     else item.stockQuantity = before;
     showToast({ title: 'Could not adjust stock', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
   } finally {
