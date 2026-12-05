@@ -142,6 +142,16 @@
      <div class="flex items-center gap-1.5 text-[13px] font-bold">
       <span class="w-1.5 h-1.5 rounded-full" :class="stockDotClass(item as any)"></span>
       <span :class="stockTextClass(item as any)">{{ stockLabel(item as any) }}</span>
+
+      <!-- Restock here, not in the edit drawer: a delivery arrives, the count changes, that is the whole task. -->
+      <div class="ml-1 flex items-center gap-0.5">
+       <button type="button" class="grid h-6 w-6 place-items-center rounded-md border border-gray-200 text-[13px] font-bold text-gray-600 hover:bg-gray-50"
+         :disabled="adjustingStock === (item as any)._id" @click.stop="adjustStock(item as any, -1)">−</button>
+       <button type="button" class="grid h-6 w-6 place-items-center rounded-md border border-gray-200 text-[13px] font-bold text-gray-600 hover:bg-gray-50"
+         :disabled="adjustingStock === (item as any)._id" @click.stop="adjustStock(item as any, 1)">+</button>
+       <button type="button" class="rounded-md border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-50"
+         :disabled="adjustingStock === (item as any)._id" @click.stop="adjustStock(item as any, 10)">+10</button>
+      </div>
      </div>
     </template>
 
@@ -303,6 +313,7 @@ import {
 import { useVendorProducts, useVendorCategories, useVendorAddOnGroups, useVendorPacks } from '@/composables/modules/products';
 import { useVendorProfile } from '@/composables/modules/vendors';
 import ProductDrawer from '@/components/dashboard/ProductDrawer.vue';
+import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import PackDrawer from '@/components/dashboard/PackDrawer.vue';
 import AddOnGroupDrawer from '@/components/dashboard/AddOnGroupDrawer.vue';
 import CategoryDrawer from '@/components/dashboard/CategoryDrawer.vue';
@@ -339,6 +350,39 @@ const activeCategory = ref('all');
 
 // ─── Computed ───
 const availableCount = computed(() => products.value.filter((p: any) => p.isAvailable).length);
+const adjustingStock = ref<string | null>(null);
+
+/**
+ * Quick stock adjustment with an optimistic count.
+ *
+ * The backend is the truth, but waiting a round trip for a +1 makes restocking painful. The number moves immediately, the reveal corrects it if the server disagrees,
+ * and the ledger records the change as a restock.
+ */
+const adjustStock = async (item: any, delta: number) => {
+  if (!item?._id || adjustingStock.value) return;
+  adjustingStock.value = item._id;
+
+  const before = Number(item.stockUnits ?? item.stockQuantity ?? 0);
+  const optimistic = Math.max(0, before + delta);
+  if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = optimistic;
+  else item.stockQuantity = optimistic;
+
+  try {
+    const res = await api.put(`/products/${item._id}/stock`, { delta });
+    if (res?.data?.stockUnits !== undefined) {
+      if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = res.data.stockUnits;
+      else item.stockQuantity = res.data.packs ?? optimistic;
+    }
+  } catch (e: any) {
+    // Put the shelf back the way it was, so the screen never lies about stock.
+    if (item.stockUnits !== null && item.stockUnits !== undefined) item.stockUnits = before;
+    else item.stockQuantity = before;
+    showToast({ title: 'Could not adjust stock', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  } finally {
+    adjustingStock.value = null;
+  }
+};
+
 const lowStockCount = computed(() => products.value.filter((p: any) => p.trackStock && p.stockQuantity !== undefined && p.stockQuantity >= 0 && p.stockQuantity < 5).length);
 
 const filteredProducts = computed(() => {
