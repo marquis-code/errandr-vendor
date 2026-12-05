@@ -466,6 +466,32 @@
        </div>
      </div>
 
+     <!-- Strengths: one listing, several boxes on the shelf. -->
+     <div class="rounded-lg border border-gray-100 bg-white/70 p-3">
+       <div class="flex items-center justify-between gap-2">
+         <div>
+           <p class="text-xs font-semibold text-gray-800">Strengths or sizes</p>
+           <p class="text-[10.5px] text-gray-500">
+             Same medicine, different mg. Each gets its own price and stock count.
+           </p>
+         </div>
+         <button type="button" class="rounded-md border border-gray-200 px-2 py-1 text-[10.5px] font-bold text-gray-700" @click="addVariant">
+           Add
+         </button>
+       </div>
+
+       <div v-for="(v, idx) in form.variants" :key="idx" class="mt-2 grid grid-cols-[1fr_72px_76px_24px] items-center gap-1.5">
+         <input v-model="v.label" placeholder="500mg" class="rounded-md border border-gray-200 px-2 py-1.5 text-[11.5px] outline-none focus:border-amber-500" />
+         <input v-model.number="v.price" type="number" min="0" placeholder="₦" class="rounded-md border border-gray-200 px-2 py-1.5 text-[11.5px] outline-none focus:border-amber-500" />
+         <input v-model.number="v.stockUnits" type="number" min="0" placeholder="units" class="rounded-md border border-gray-200 px-2 py-1.5 text-[11.5px] outline-none focus:border-amber-500" />
+         <button type="button" class="text-[13px] font-bold text-rose-500" @click="form.variants.splice(idx, 1)">×</button>
+       </div>
+
+       <p v-if="form.variants.length" class="mt-1.5 text-[10px] text-gray-400">
+         With strengths listed, the price and stock above are only used when no strength is chosen.
+       </p>
+     </div>
+
      <div class="flex items-center justify-between gap-3 rounded-lg bg-white/70 px-3 py-2">
        <span class="min-w-0">
          <span class="block text-xs font-semibold text-gray-800">Sell discreetly</span>
@@ -612,6 +638,7 @@ const form = reactive({
  hasPackFee: false,
  packOptions: [{ name: 'Standard Pack', price: 150 }],
  variations: [] as any[],
+ variants: [] as Array<{ label: string; price: number; stockUnits: number | null }>,
  modifiers: [] as any[],
  addOnGroupIds: [] as string[],
  freeAddOns: [] as { groupId: string; optionName: string; maxFree: number }[],
@@ -644,6 +671,10 @@ const suggestedLoosePrice = computed(() => {
   const units = Math.max(1, Number(form.unitsPerPack) || 1);
   return Math.max(1, Math.round((Number(form.pricePerPortion) || 0) / units));
 });
+
+const addVariant = () => {
+  form.variants.push({ label: '', price: Number(form.pricePerPortion) || 0, stockUnits: null });
+};
 
 const addPackOption = () => form.packOptions.push({ name: '', price: 0 });
 const removePackOption = (idx: number) => form.packOptions.splice(idx, 1);
@@ -857,6 +888,18 @@ const confirmDeleteAddOn = async (group: any) => {
     delete payload.maxOrderQty;
   }
   
+  // Variants are a pharmacy concept; drop empty rows so a blank editor does not save rubbish.
+  if (Array.isArray(payload.variants)) {
+    payload.variants = payload.variants
+      .filter((v: any) => String(v.label || '').trim())
+      .map((v: any) => ({
+        label: String(v.label).trim(),
+        price: Number(v.price) || 0,
+        stockUnits: v.stockUnits === null || v.stockUnits === '' ? null : Number(v.stockUnits),
+        isActive: true,
+      }));
+  }
+
   // Extract raw IDs from populated objects
   if (payload.categoryId && typeof payload.categoryId === 'object') {
     payload.categoryId = payload.categoryId._id;
