@@ -144,7 +144,7 @@
       <span :class="stockTextClass(item as any)">{{ stockLabel(item as any) }}</span>
 
       <!-- Restock here, not in the edit drawer: a delivery arrives, the count changes, that is the whole task. -->
-      <div class="ml-1 flex items-center gap-0.5">
+      <div v-if="!(item as any).variants?.length" class="ml-1 flex items-center gap-0.5">
        <button type="button" class="grid h-6 w-6 place-items-center rounded-md border border-gray-200 text-[13px] font-bold text-gray-600 hover:bg-gray-50"
          :disabled="adjustingStock === (item as any)._id" @click.stop="adjustStock(item as any, -1)">−</button>
        <button type="button" class="grid h-6 w-6 place-items-center rounded-md border border-gray-200 text-[13px] font-bold text-gray-600 hover:bg-gray-50"
@@ -152,6 +152,7 @@
        <button type="button" class="rounded-md border border-emerald-200 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 hover:bg-emerald-50"
          :disabled="adjustingStock === (item as any)._id" @click.stop="adjustStock(item as any, 10)">+10</button>
       </div>
+      <span v-else class="ml-1 text-[10px] font-semibold text-gray-400">per strength · Edit</span>
      </div>
     </template>
 
