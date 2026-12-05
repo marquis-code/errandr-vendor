@@ -28,6 +28,59 @@
       </div>
     </div>
 
+    <!-- What the pharmacist charges for time. Sold by the block, paid before the conversation starts. -->
+    <section class="rounded-2xl border border-gray-100 bg-white">
+      <div class="flex items-center justify-between gap-2 border-b border-gray-50 px-4 py-3">
+        <div>
+          <h2 class="text-sm font-black text-gray-900">Consultations</h2>
+          <p class="mt-0.5 text-[11px] text-gray-500">Charge for a pharmacist's time, or offer it free.</p>
+        </div>
+        <button class="rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:bg-gray-50"
+          @click="showConsultForm = !showConsultForm">
+          {{ showConsultForm ? 'Cancel' : 'Add' }}
+        </button>
+      </div>
+
+      <div v-if="showConsultForm" class="space-y-2 border-b border-gray-50 px-4 py-3">
+        <input v-model="consultForm.title" placeholder="e.g. 15-minute medication review"
+          class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+        <div class="grid grid-cols-3 gap-2">
+          <input v-model.number="consultForm.durationMinutes" type="number" min="5" max="240" placeholder="Minutes"
+            class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500" />
+          <input v-model.number="consultForm.price" type="number" min="0" placeholder="Price ₦"
+            class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500" />
+          <select v-model="consultForm.mode" class="rounded-lg border border-gray-200 px-2.5 py-2 text-sm outline-none focus:border-emerald-500">
+            <option value="chat">Chat</option>
+            <option value="call">Call</option>
+            <option value="in_person">In person</option>
+          </select>
+        </div>
+        <button class="w-full rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white disabled:opacity-50"
+          :disabled="savingConsult" @click="createConsultation">
+          {{ savingConsult ? 'Saving…' : 'Add consultation' }}
+        </button>
+      </div>
+
+      <p v-if="!consultations.length" class="px-4 py-5 text-center text-[11.5px] text-gray-500">
+        No consultations yet. Add one and it appears on your storefront for students to book.
+      </p>
+
+      <div v-for="c in consultations" :key="c._id" class="flex items-center justify-between gap-3 border-t border-gray-50 px-4 py-2.5">
+        <div class="min-w-0">
+          <p class="truncate text-[12.5px] font-bold text-gray-900">{{ c.title }}</p>
+          <p class="text-[10.5px] text-gray-500">
+            {{ c.durationMinutes }} min · {{ c.mode }} ·
+            {{ Number(c.price) > 0 ? '₦' + Number(c.price).toLocaleString() : 'Free' }}
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <button class="rounded-md border border-gray-200 px-2 py-1 text-[10.5px] font-bold text-gray-600"
+            @click="toggleConsultation(c)">{{ c.isActive ? 'Pause' : 'Activate' }}</button>
+          <button class="rounded-md px-1.5 py-1 text-[10.5px] font-bold text-rose-600" @click="deleteConsultation(c)">×</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Prescription approvals: the medicine cannot be dispatched until this is cleared. -->
     <section class="space-y-2">
       <div class="flex items-center justify-between">
@@ -286,6 +339,58 @@ const loadPrescriptions = async () => {
     const res = await api.get('/pharmacy-chat/vendor/prescriptions');
     prescriptions.value = res.data?.orders || [];
   } catch { prescriptions.value = []; }
+};
+
+/* ── Consultations ───────────────────────────────────────────────────────── */
+const consultations = ref<any[]>([]);
+const showConsultForm = ref(false);
+const savingConsult = ref(false);
+const consultForm = reactive({ title: '', durationMinutes: 15, price: 1000, mode: 'chat' });
+
+const loadConsultations = async () => {
+  try {
+    const res = await api.get('/consultations/vendor');
+    consultations.value = res?.data || [];
+  } catch {
+    // an empty list is not worth an error toast
+  }
+};
+
+const createConsultation = async () => {
+  if (!consultForm.title.trim()) {
+    showToast({ title: 'Name it', message: 'Give the consultation a title.', toastType: 'error' } as any);
+    return;
+  }
+  savingConsult.value = true;
+  try {
+    await api.post('/consultations/vendor', { ...consultForm, price: Number(consultForm.price) || 0 });
+    showConsultForm.value = false;
+    consultForm.title = '';
+    await loadConsultations();
+    showToast({ title: 'Added', message: 'Students can book it now.', toastType: 'success' } as any);
+  } catch (e: any) {
+    showToast({ title: 'Could not add', message: e?.response?.data?.message || 'Try again', toastType: 'error' } as any);
+  } finally {
+    savingConsult.value = false;
+  }
+};
+
+const toggleConsultation = async (c: any) => {
+  try {
+    await api.patch(`/consultations/vendor/${c._id}`, { isActive: !c.isActive });
+    c.isActive = !c.isActive;
+  } catch {
+    showToast({ title: 'Could not update', message: 'Try again', toastType: 'error' } as any);
+  }
+};
+
+const deleteConsultation = async (c: any) => {
+  try {
+    await api.delete(`/consultations/vendor/${c._id}`);
+    consultations.value = consultations.value.filter((x: any) => x._id !== c._id);
+  } catch {
+    showToast({ title: 'Could not remove', message: 'Try again', toastType: 'error' } as any);
+  }
 };
 
 const uploadingProof = ref<string | null>(null);
@@ -576,6 +681,7 @@ onMounted(() => {
   connectSocket();
   load();
   loadPrescriptions();
+  loadConsultations();
 
   /*
    * A question arrives when it arrives. The page used to change only when somebody pressed Refresh, so a pharmacist could sit
