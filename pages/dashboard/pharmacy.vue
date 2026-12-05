@@ -243,7 +243,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-[11px] font-black text-emerald-900">
-                  {{ t.consultation.mode === 'call' ? 'Phone consultation' : t.consultation.mode === 'in_person' ? 'In-person visit' : 'Chat consultation' }}
+                  {{ t.consultation.mode === 'call' ? 'Phone consultation' : t.consultation.mode === 'video' ? 'Video consultation' : t.consultation.mode === 'in_person' ? 'In-person visit' : 'Chat consultation' }}
                   · {{ t.consultation.minutes }} min
                 </p>
                 <p class="mt-0.5 text-[10.5px] text-emerald-800">
@@ -255,6 +255,13 @@
                 <p v-if="t.consultation.checkedInAt" class="text-[10px] font-bold text-emerald-700">
                   Checked in {{ formatWhen(t.consultation.checkedInAt) }}
                 </p>
+                <a
+                  v-if="t.consultation.videoLink"
+                  :href="t.consultation.videoLink"
+                  target="_blank"
+                  rel="noopener"
+                  class="mt-1 inline-flex items-center gap-1 rounded-md bg-[#0B5FFF] px-2 py-1 text-[10px] font-bold text-white"
+                >Join video room</a>
               </div>
               <div class="flex shrink-0 flex-col gap-1">
                 <button
@@ -371,6 +378,7 @@
                 :options="[
                   { label: 'Chat', value: 'chat' },
                   { label: 'Phone call', value: 'call' },
+                  { label: 'Video call', value: 'video' },
                   { label: 'In person', value: 'in_person' },
                 ]"
                 placeholder="Mode"
