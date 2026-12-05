@@ -440,6 +440,15 @@
          <p class="mt-1 text-[10px] text-gray-400">
            Counted in {{ form.looseUnitLabel || 'units' }}, not packs — selling 5 of 20 leaves 15.
          </p>
+         <label class="mt-2 block text-[10px] font-bold uppercase tracking-wider text-gray-500">Warn me at</label>
+         <input
+           v-model.number="form.lowStockThreshold"
+           type="number"
+           min="0"
+           placeholder="0 = off"
+           class="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500"
+         />
+         <p class="mt-1 text-[10px] text-gray-400">A daily message when stock drops to this count.</p>
        </div>
      </div>
 
@@ -657,6 +666,7 @@ const form = reactive({
  looseUnitPrice: 0,
  looseUnitLabel: '',
  minLooseQty: 1,
+ lowStockThreshold: 0,
  stockUnits: null as number | null,
  minimumAge: null as number | null,
  isAvailable: true,

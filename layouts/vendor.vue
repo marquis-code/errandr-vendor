@@ -289,7 +289,8 @@ import {
   ChevronRight,
   MapPin,
   Palette,
-  Users
+  Users,
+  BarChart3
 } from 'lucide-vue-next'
 import { useRealtimeNotifications, useUnreadChat } from '@/composables/core/useRealtimeNotifications'
 import { useVendorNotifications } from '@/composables/useVendorNotifications'
@@ -359,6 +360,7 @@ const navItems = computed(() => {
     items.push({ path: '/dashboard/orders', label: 'Orders', icon: ClipboardList });
     items.push({ path: '/dashboard/inventory', label: 'Inventory', icon: Package });
     items.push({ path: '/dashboard/pharmacy', label: 'Pharmacy', icon: Package });
+    items.push({ path: '/dashboard/insights', label: 'Insights', icon: BarChart3 });
   }
 
   const more = [];
