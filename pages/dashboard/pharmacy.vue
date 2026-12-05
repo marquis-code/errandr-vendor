@@ -218,6 +218,9 @@
                 {{ t.status }}
               </span>
               <p class="truncate text-sm font-bold text-gray-900">{{ t.subject }}</p>
+              <span v-if="t.pingCount" class="shrink-0 rounded-full bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-rose-700">
+                pinged {{ t.pingCount }}×
+              </span>
             </div>
             <p class="mt-0.5 text-[11px] text-gray-500">
               {{ t.messages?.length || 0 }} message{{ (t.messages?.length || 0) === 1 ? '' : 's' }}
