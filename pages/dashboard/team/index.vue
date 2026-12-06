@@ -734,7 +734,7 @@ select:focus {
 
 .payout.remind {
   cursor: pointer;
-  font-family: inherit;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .payout.remind:hover {
