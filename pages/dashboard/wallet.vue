@@ -259,17 +259,25 @@
           
           <div class="flex items-center justify-between p-3 bg-gray-50 border border-gray-50 rounded-lg">
             <div>
-              <h3 class="text-sm font-semibold text-gray-900">Instant Payout (1% Fee)</h3>
-              <p class="text-[10px] text-gray-500 mt-0.5">Get your money immediately.</p>
+              <h3 class="text-sm font-semibold text-gray-900">Instant payout — 1% fee (min ₦50)</h3>
+              <p class="text-[10px] text-gray-500 mt-0.5">Get your money immediately. Monthly settlement is free.</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" v-model="isInstantWithdrawal" class="sr-only peer">
               <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gray-900"></div>
             </label>
           </div>
-          <div v-if="isInstantWithdrawal && withdrawAmount > 0" class="text-sm font-medium text-emerald-600 flex justify-between px-1">
-            <span>You will receive:</span>
-            <span>₦{{ (withdrawAmount * 0.99).toLocaleString('en-US') }}</span>
+          <div v-if="withdrawAmount > 0" class="space-y-1 rounded-xl bg-gray-50 px-3 py-2.5 text-[12.5px]">
+            <div class="flex justify-between"><span class="text-gray-500">Withdrawing</span><span class="font-bold text-gray-900">₦{{ withdrawAmount.toLocaleString() }}</span></div>
+            <div class="flex justify-between">
+              <span class="text-gray-500">{{ isInstantWithdrawal ? 'Instant fee (1%, min ₦50)' : 'Settlement fee' }}</span>
+              <span class="font-bold text-gray-900">−₦{{ withdrawalFee.toLocaleString() }}</span>
+            </div>
+            <div class="flex justify-between border-t border-gray-200 pt-1">
+              <span class="font-bold text-gray-900">You receive</span>
+              <span class="font-black text-emerald-700">₦{{ withdrawalNet.toLocaleString() }}</span>
+            </div>
+            <p v-if="!isInstantWithdrawal" class="text-[10.5px] text-gray-400">Free if you choose monthly settlement.</p>
           </div>
         
           <div class="p-3 bg-amber-50 rounded-lg border border-amber-100 flex items-start gap-3">
@@ -342,6 +350,13 @@ const loadingTransactions = ref(true);
 const showWithdrawModal = ref(false);
 const withdrawAmount = ref(0);
 const selectedBankAccount = ref<any>('');
+const withdrawalFee = computed(() => {
+  const value = Math.max(0, Number(withdrawAmount.value) || 0);
+  if (!value) return 0;
+  return isInstantWithdrawal.value ? Math.max(50, Math.round(value * 0.01)) : Math.round(value * 0.005);
+});
+const withdrawalNet = computed(() => Math.max(0, (Number(withdrawAmount.value) || 0) - withdrawalFee.value));
+
 const isInstantWithdrawal = ref(false);
 
 const filterType = ref('all');
