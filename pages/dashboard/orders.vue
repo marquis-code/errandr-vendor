@@ -5,22 +5,22 @@
  <div>
  <h1 class="text-xl font-bold text-gray-900 tracking-tight sm:text-2xl">Active Orders</h1>
  <p class="text-sm text-gray-400 font-medium mt-1 flex items-center gap-2">
- Monitor and fulfill your active campus orders. 
+ Monitor and fulfill your active campus orders.
  <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-sm font-bold bg-amber-50 text-amber-600 whitespace-nowrap shrink-0">
  {{ pendingOrdersCount }} Pending
  </span>
  </p>
  </div>
  </header>
- 
+
  <!-- Toolbar -->
  <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
  <div class="relative w-full sm:w-80">
  <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 pointer-events-none" />
- <input 
+ <input
  v-model="searchQuery"
- type="text" 
- placeholder="Find order or customer..." 
+ type="text"
+ placeholder="Find order or customer..."
  class="w-full py-2.5 pl-10 pr-10 border border-gray-25 rounded-xl text-[13px] font-medium text-gray-900 bg-white outline-none transition-all focus:border-gray-25focus:ring-1 focus:ring-gray-900"
  />
  <button v-if="searchQuery" @click="searchQuery = ''" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
@@ -43,9 +43,9 @@
 
  <!-- Orders Table -->
  <div class="bg-white rounded-2xl border border-gray-25 shadow-sm overflow-hidden min-h-[500px]">
- <UiTable 
- :columns="orderColumns" 
- :items="filteredOrders" 
+ <UiTable
+ :columns="orderColumns"
+ :items="filteredOrders"
  :loading="loading"
  empty-title="No orders found"
  empty-subtitle="Orders will appear here once students place them."
@@ -90,8 +90,8 @@
  </div>
 
  <!-- Order Detail Drawer -->
- <SideDrawer 
- :isOpen="!!selectedOrder" 
+ <SideDrawer
+ :isOpen="!!selectedOrder"
  :title="'Order Details'"
  :subtitle="selectedOrder ? `#${selectedOrder.orderNumber}` : ''"
  @close="selectedOrder = null"
@@ -101,11 +101,11 @@
  <!-- Status Overview -->
  <div class="flex flex-col items-center py-6 bg-gray-50 rounded-2xl border border-transparent">
  <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-2xl mb-4 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)]">
- {{ statusEmoji(selectedOrder.status) }}
+ {{ statusEmoji(selectedOrder.storeStatus || selectedOrder.status) }}
  </div>
  <p class="text-sm text-gray-500 font-medium mb-1">Current Status</p>
- <span :class="getStatusBadge(selectedOrder.status)" class="text-sm font-bold px-4 py-1.5 rounded-xl bg-white ">
- {{ formatStatus(selectedOrder.status) }}
+ <span :class="getStatusBadge(selectedOrder.storeStatus || selectedOrder.status)" class="text-sm font-bold px-4 py-1.5 rounded-xl bg-white ">
+ {{ formatStatus(selectedOrder.storeStatus || selectedOrder.status) }}
  </span>
  </div>
 
@@ -199,14 +199,14 @@
    </svg>
    WhatsApp
  </a>
- <button 
+ <button
  @click="pingParticipant(selectedOrder._id, 'customer')"
  class="px-3 py-1.5 bg-yellow-50 text-yellow-600 rounded-xl hover:bg-yellow-600 hover:text-white transition-all border border-yellow-100 flex items-center justify-center gap-1.5 font-bold text-sm"
  >
  <Bell class="w-3.5 h-3.5" />
  <span>Ping</span>
  </button>
- <button 
+ <button
  @click="openChat(selectedOrder.customer?._id, selectedOrder.customer?.firstName + ' ' + selectedOrder.customer?.lastName, selectedOrder.customer?.avatar)"
  class="px-3 py-1.5 bg-[#FF5C1A]/10 text-[#FF5C1A] rounded-xl hover:bg-[#FF5C1A] hover:text-white transition-all border border-[#FF5C1A]/20 flex items-center justify-center gap-1.5 font-bold text-sm"
  >
@@ -215,7 +215,7 @@
  </button>
  </div>
  </div>
- 
+
  <div v-if="selectedOrder.errander" class="pt-4 border-t border-gray-50 flex items-center gap-4">
  <div class="w-10 h-10 rounded-md bg-indigo-50 flex items-center justify-center text-sm font-bold text-indigo-600">
  {{ selectedOrder.errander?.firstName?.[0] }}
@@ -231,14 +231,14 @@
    </svg>
    WhatsApp
  </a>
- <button 
+ <button
  @click="pingParticipant(selectedOrder._id, 'errander')"
  class="px-3 py-1.5 bg-yellow-50 text-yellow-600 rounded-lg hover:bg-yellow-600 hover:text-white transition-all border border-yellow-100 flex items-center justify-center gap-1.5 font-bold text-sm"
  >
  <Bell class="w-3.5 h-3.5" />
  <span>Ping</span>
  </button>
- <button 
+ <button
  @click="openChat(selectedOrder.errander?._id, selectedOrder.errander?.firstName + ' (Rider)', selectedOrder.errander?.avatar)"
  class="px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-600 hover:text-white transition-all border border-indigo-100 flex items-center justify-center gap-1.5 font-bold text-sm"
  >
@@ -253,25 +253,33 @@
 
  <template #footer>
  <div v-if="selectedOrder" class="flex flex-col gap-3 w-full">
- <button 
- v-if="['pending', 'confirmed'].includes(selectedOrder.status)" 
- @click="updateStatus(selectedOrder._id, 'preparing')" 
+ <button
+ v-if="['pending', 'confirmed'].includes(selectedOrder.storeStatus || selectedOrder.status)"
+ @click="updateStatus(selectedOrder._id, 'preparing')"
  :disabled="updatingOrderId === selectedOrder._id"
  class="w-full py-2 bg-gray-900 text-white rounded-md text-sm font-medium hover:bg-black active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
  >
  <component :is="updatingOrderId === selectedOrder._id ? 'Loader2' : 'Clock'" :class="[updatingOrderId === selectedOrder._id ? 'animate-spin' : '', 'w-4 h-4']" />
  {{ updatingOrderId === selectedOrder._id ? 'UPDATING...' : 'START PREPARING' }}
  </button>
- <button 
- v-if="selectedOrder.status === 'preparing'" 
- @click="updateStatus(selectedOrder._id, 'ready_for_pickup')" 
+ <button
+ v-if="(selectedOrder.storeStatus || selectedOrder.status) === 'preparing'"
+ @click="updateStatus(selectedOrder._id, 'ready_for_pickup')"
  :disabled="updatingOrderId === selectedOrder._id"
  class="w-full py-2 bg-[#FF5C1A] text-white rounded-md text-sm font-medium hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
  >
  <component :is="updatingOrderId === selectedOrder._id ? 'Loader2' : 'Package'" :class="[updatingOrderId === selectedOrder._id ? 'animate-spin' : '', 'w-4 h-4']" />
  {{ updatingOrderId === selectedOrder._id ? 'UPDATING...' : 'READY FOR PICKUP' }}
  </button>
- 
+
+ <button
+   v-if="(selectedOrder.storeCount || 0) > 1 && (selectedOrder.storeStatus || selectedOrder.status) !== 'cancelled' && !selectedOrder.storeGroup?.pickedUpAt && selectedOrder.storeGroup?.payoutStatus !== 'paid'"
+   @click="cancelMyStore"
+   :disabled="updatingOrderId === selectedOrder._id"
+   class="w-full py-2 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium rounded-md hover:bg-rose-100 transition-all disabled:opacity-60"
+ >
+   Cancel my store on this order
+ </button>
  <button @click="selectedOrder = null" class="w-full py-2 bg-white border border-gray-50 text-gray-400 text-sm font-medium rounded-md hover:bg-gray-50 transition-all">
  Close Details
  </button>
@@ -321,10 +329,10 @@ const selectedOrder = ref<any>(null);
 
 const groupedOrderItems = computed(() => {
   if (!selectedOrder.value?.items) return [];
-  
+
   const packMap = new Map<string, any[]>();
   const categoryMap = new Map<string, any[]>();
-  
+
   selectedOrder.value.items.forEach((item: any) => {
     if (item.packId) {
       if (!packMap.has(item.packId)) packMap.set(item.packId, []);
@@ -335,25 +343,25 @@ const groupedOrderItems = computed(() => {
       categoryMap.get(cat)!.push(item);
     }
   });
-  
+
   const result = [];
   let packCounter = 1;
-  
+
   for (const [packId, items] of packMap.entries()) {
     const name = packId.toLowerCase().includes('pack') ? packId : `Pack ${packCounter++}`;
     result.push({ name, items, isPack: true });
   }
-  
+
   for (const [cat, items] of categoryMap.entries()) {
     result.push({ name: cat, items, isPack: false });
   }
-  
+
   return result;
 });
 
 const isChatOpen = ref(false);
 const chatReceiverId = ref('');
-const pendingOrdersCount = computed(() => orders.value.filter(o => ['pending', 'confirmed', 'preparing'].includes(o.status)).length);
+const pendingOrdersCount = computed(() => orders.value.filter(o => ['pending', 'confirmed', 'preparing'].includes(o.storeStatus || o.status)).length);
 const chatReceiverName = ref('');
 const chatReceiverAvatar = ref('');
 const updatingOrderId = ref<string | null>(null);
@@ -383,11 +391,11 @@ const getItemDisplayName = (item: any): string => {
   if (!item.customizations?.length) return rawName;
 
   const isBread = /bread/i.test(rawName);
-  const colorCust = item.customizations.find((c: any) => 
-    /color/i.test(c.selected || '') || 
+  const colorCust = item.customizations.find((c: any) =>
+    /color/i.test(c.selected || '') ||
     /^(brown|white|wheat)$/i.test(c.name?.trim() || '')
   );
-  const sizeCust = item.customizations.find((c: any) => 
+  const sizeCust = item.customizations.find((c: any) =>
     /size|price|portion/i.test(c.selected || '') ||
     (/^\d+$/.test(c.name?.trim() || '') && Number(c.name) >= 100)
   );
@@ -504,10 +512,10 @@ const getWhatsAppLink = (phone: string, type: 'customer' | 'rider') => {
   if (!phone || !selectedOrder.value) return '#';
   const cleanPhone = phone.replace(/[^0-9]/g, '').replace(/^0/, '234');
   const order = selectedOrder.value;
-  
+
   let message = '';
   const storeName = order.vendor?.storeName || 'the store';
-  
+
   if (type === 'customer') {
     const total = getVendorEarnings(order) + (order.packagingFee || 0);
     const itemsList = order.items?.map((i: any) => `- ${i.quantity}x ${i.name || i.product?.name || i.food?.name || 'Item'} (₦${i.price})`).join('\n') || '';
@@ -517,19 +525,19 @@ const getWhatsAppLink = (phone: string, type: 'customer' | 'rider') => {
 ${itemsList}
 
 *Total:* ₦${total}
-*Status:* ${formatStatus(order.status)}
+*Status:* ${formatStatus(order.storeStatus || order.status)}
 
 If you have any specific instructions or questions, please let me know here.`;
   } else if (type === 'rider') {
     message = `Hello ${order.errander?.firstName}, I am the vendor (${storeName}) for order #${order.orderNumber}.
 
-The order contains ${order.items?.length || 0} item(s) and is currently *${formatStatus(order.status)}*.
+The order contains ${order.items?.length || 0} item(s) and is currently *${formatStatus(order.storeStatus || order.status)}*.
 
 *Pickup Address:* ${order.vendor?.address || 'Store Address'}
 
 Please let me know your estimated arrival time.`;
   }
-  
+
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 };
 
@@ -552,11 +560,11 @@ const statusFilters = [
 const filteredOrders = computed(() => {
  let list = orders.value;
  if (activeFilter.value !== 'all') {
- list = list.filter((o) => o.status === activeFilter.value);
+ list = list.filter((o) => (o.storeStatus || o.status) === activeFilter.value);
  }
  if (searchQuery.value) {
  const q = searchQuery.value.toLowerCase();
- list = list.filter(o => 
+ list = list.filter(o =>
  o.orderNumber?.toLowerCase().includes(q) ||
  o.customer?.firstName?.toLowerCase().includes(q) ||
  o.customer?.lastName?.toLowerCase().includes(q)
@@ -591,10 +599,40 @@ const timeAgo = (date: string) => {
  return `${Math.floor(hrs / 24)}d ago`;
 };
 
+const cancelMyStore = async () => {
+  if (!selectedOrder.value) return;
+  const order = selectedOrder.value;
+  const vendorId = String(
+    order.storeGroup?.vendor?._id ||
+    order.storeGroup?.vendor ||
+    order.vendor?._id ||
+    order.vendor ||
+    ''
+  );
+  if (!vendorId) return;
+
+  const reason = window.prompt(
+    `Cancel ${order.storeGroup?.storeName || order.vendor?.storeName || 'your store'} on this order? Enter a reason.`,
+    'Store could not fulfil the order',
+  );
+  if (reason === null) return;
+
+  try {
+    updatingOrderId.value = order._id;
+    await api.post(`/orders/${order._id}/stores/${vendorId}/cancel`, { reason });
+    await loadOrders();
+    selectedOrder.value = null;
+  } catch (e: any) {
+    console.error('Store cancellation failed', e);
+  } finally {
+    updatingOrderId.value = null;
+  }
+};
+
 const updateStatus = async (orderId: string, status: string) => {
  try {
  updatingOrderId.value = orderId;
- await api.put(`/orders/${orderId}/status`, { status });
+ await api.put(`/orders/${orderId}/store-status`, { status });
  await loadOrders();
  if (selectedOrder.value?._id === orderId) {
  selectedOrder.value = null;

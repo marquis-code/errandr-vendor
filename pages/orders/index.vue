@@ -4,10 +4,10 @@
  <div class="flex items-center justify-between gap-4 mb-4 mt-2">
  <div class="flex-1 relative max-w-2xl">
  <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
- <input 
+ <input
  v-model="searchQuery"
- type="text" 
- placeholder="Search by order number or customer name" 
+ type="text"
+ placeholder="Search by order number or customer name"
  class="w-full pl-11 pr-14 py-2.5 bg-gray-50/70 hover:bg-gray-100 transition-colors border-none rounded-md text-base font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-parentPrimary/20"
  />
  <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -28,14 +28,14 @@
  <p class="text-gray-500 text-sm font-medium">Fulfill your active campus errands and monitor incoming requests.</p>
  </div>
  </div>
- 
+
  <div class="flex items-center gap-4">
  <button class="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-md text-sm font-medium text-gray-700 transition-colors border border-gray-25">
  <ListFilter class="w-4 h-4" />
  Filters
  </button>
  <span class="text-sm font-medium text-gray-400">Status filter applied</span>
- 
+
  <div class="ml-auto flex gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
  <button
  v-for="filter in statusFilters"
@@ -59,8 +59,8 @@
  </div>
 
  <div v-else-if="filteredOrders.length === 0">
- <EmptyState 
- :title="'No ' + (activeFilter === 'all' ? '' : activeFilter) + ' orders'" 
+ <EmptyState
+ :title="'No ' + (activeFilter === 'all' ? '' : activeFilter) + ' orders'"
  description="Incoming orders will automatically appear here."
  />
  </div>
@@ -83,7 +83,7 @@
  <td class="py-4 px-2 min-w-[150px]">
  <div class="flex items-center gap-3">
  <div class="w-8 h-8 rounded-md bg-gray-100 flex items-center justify-center text-[12px] flex-shrink-0 border border-white">
- {{ statusEmoji(order.status) }}
+ {{ statusEmoji(order.storeStatus || order.status) }}
  </div>
  <div>
  <h3 class="font-bold text-gray-900 text-[13px] tracking-tight truncate max-w-[100px]">#{{ order.orderNumber }}</h3>
@@ -98,8 +98,8 @@
  <p class="text-[13px] font-bold text-gray-900 tracking-tighter">₦{{ order.total?.toLocaleString() }}</p>
  </td>
  <td class="py-4 px-2">
- <span :class="getStatusBadge(order.status)" class="text-sm font-bold px-2.5 py-1 rounded-md border block w-fit">
- {{ formatStatus(order.status) }}
+ <span :class="getStatusBadge(order.storeStatus || order.status)" class="text-sm font-bold px-2.5 py-1 rounded-md border block w-fit">
+ {{ formatStatus(order.storeStatus || order.status) }}
  </span>
  </td>
  <td class="py-4 px-2 text-right">
@@ -119,13 +119,13 @@
  <template v-if="selectedOrder">
  <div class="flex flex-col items-center justify-center py-6 border-b border-gray-100">
  <div class="w-16 h-16 bg-gray-50 rounded-md flex items-center justify-center text-2xl mb-3 border border-white">
- {{ statusEmoji(selectedOrder.status) }}
+ {{ statusEmoji(selectedOrder.storeStatus || selectedOrder.status) }}
  </div>
  <h3 class="text-xl font-bold text-gray-900 tracking-tight">Order #{{ selectedOrder.orderNumber }}</h3>
  <p class="text-sm font-medium text-gray-500 mb-4">{{ selectedOrder.customer?.firstName }} {{ selectedOrder.customer?.lastName }}</p>
- 
- <span :class="getStatusBadge(selectedOrder.status)" class="text-sm font-bold px-3 py-1.5 rounded-md border">
- {{ formatStatus(selectedOrder.status) }}
+
+ <span :class="getStatusBadge(selectedOrder.storeStatus || selectedOrder.status)" class="text-sm font-bold px-3 py-1.5 rounded-md border">
+ {{ formatStatus(selectedOrder.storeStatus || selectedOrder.status) }}
  </span>
  </div>
 
@@ -161,7 +161,7 @@
     </a>
  </div>
  </div>
- 
+
  <div v-if="selectedOrder.errander?.phone" class="pt-4 border-t border-gray-100 flex flex-col gap-3">
    <h4 class="text-sm font-bold text-gray-400 mb-2">Errander Contact</h4>
    <div class="flex gap-2 mb-2">
@@ -176,24 +176,33 @@
 
  <div class="pt-4 border-t border-gray-100 flex flex-col gap-3">
  <h4 class="text-sm font-bold text-gray-400 mb-2">Vendor Actions</h4>
- 
- <button 
- v-if="selectedOrder.status === 'confirmed'" 
- @click="updateStatus(selectedOrder._id, 'preparing'); selectedOrder = null;" 
+
+ <button
+ v-if="(selectedOrder.storeStatus || selectedOrder.status) === 'confirmed'"
+ @click="updateStatus(selectedOrder._id, 'preparing'); selectedOrder = null;"
  class="w-full px-5 py-2 bg-parentPrimary text-white rounded-md text-[11px] font-bold hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
  >
  Start Preparing <ChevronRight class="w-3.5 h-3.5" />
  </button>
- <button 
- v-if="selectedOrder.status === 'preparing'" 
- @click="updateStatus(selectedOrder._id, 'ready_for_pickup'); selectedOrder = null;" 
+ <button
+ v-if="(selectedOrder.storeStatus || selectedOrder.status) === 'preparing'"
+ @click="updateStatus(selectedOrder._id, 'ready_for_pickup'); selectedOrder = null;"
  class="w-full px-5 py-2 bg-gray-900 text-white rounded-md text-[11px] font-bold hover:bg-black active:scale-[0.98] transition-all flex items-center justify-center gap-2"
  >
  Mark Ready for Errander <ChevronRight class="w-3.5 h-3.5" />
  </button>
- 
- <NuxtLink 
- :to="`/orders/${selectedOrder._id}`" 
+
+ <button
+ v-if="(selectedOrder.storeCount || 0) > 1 && (selectedOrder.storeStatus || selectedOrder.status) !== 'cancelled' && !selectedOrder.storeGroup?.pickedUpAt && selectedOrder.storeGroup?.payoutStatus !== 'paid'"
+ @click="cancelMyStore"
+ :disabled="updatingOrderId === selectedOrder._id"
+ class="w-full px-5 py-2 bg-rose-50 border border-rose-200 text-rose-700 rounded-md text-[11px] font-bold hover:bg-rose-100 active:scale-[0.98] transition-all disabled:opacity-60"
+ >
+ Cancel my store on this order
+ </button>
+
+ <NuxtLink
+ :to="`/orders/${selectedOrder._id}`"
  class="w-full px-5 py-3.5 bg-white text-gray-500 rounded-md text-[11px] font-bold border border-gray-25 hover:text-gray-900 hover:border-gray-300 transition-all text-center mt-2 group"
  >
  Report Issue <span class="group-hover:translate-x-1 inline-block transition-transform">→</span>
@@ -243,11 +252,11 @@ const statusFilters = [
 const filteredOrders = computed(() => {
  let list = orders.value;
  if (activeFilter.value !== 'all') {
- list = list.filter((o) => o.status === activeFilter.value);
+ list = list.filter((o) => (o.storeStatus || o.status) === activeFilter.value);
  }
  if (searchQuery.value) {
  const q = searchQuery.value.toLowerCase();
- list = list.filter(o => 
+ list = list.filter(o =>
  o.orderNumber?.toLowerCase().includes(q) ||
  o.customer?.firstName?.toLowerCase().includes(q) ||
  o.customer?.lastName?.toLowerCase().includes(q)
@@ -282,10 +291,35 @@ const timeAgo = (date: string) => {
  return `${Math.floor(hrs / 24)}D AGO`;
 };
 
+const cancelMyStore = async () => {
+ if (!selectedOrder.value) return;
+ const order = selectedOrder.value;
+ const vendorId = String(
+   order.storeGroup?.vendor?._id ||
+   order.storeGroup?.vendor ||
+   order.vendor?._id ||
+   order.vendor ||
+   ''
+ );
+ if (!vendorId) return;
+ const reason = window.prompt(
+   `Cancel ${order.storeGroup?.storeName || order.vendor?.storeName || 'your store'} on this order? Enter a reason.`,
+   'Store could not fulfil the order',
+ );
+ if (reason === null) return;
+ updatingOrderId.value = order._id;
+ try {
+   await api.post(`/orders/${order._id}/stores/${vendorId}/cancel`, { reason });
+   selectedOrder.value = null;
+   await loadOrders();
+ } catch (e) { console.error('Store cancellation failed', e); }
+ finally { updatingOrderId.value = null; }
+};
+
 const updateStatus = async (orderId: string, status: string) => {
  updatingOrderId.value = orderId;
  try {
- await api.put(`/orders/${orderId}/status`, { status });
+ await api.put(`/orders/${orderId}/store-status`, { status });
  await loadOrders();
  } catch (e) { console.error(e); }
  finally { updatingOrderId.value = null; }

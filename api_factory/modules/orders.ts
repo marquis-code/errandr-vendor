@@ -25,6 +25,11 @@ export const orders_api = {
     return GATEWAY_ENDPOINT_WITH_AUTH.post(`/orders/${id}/cancel`, { reason });
   },
 
+  /** Cancel only this store's part of a multi-store order. */
+  cancelStore: (id: string, vendorId: string, reason: string = 'Store could not fulfil') => {
+    return GATEWAY_ENDPOINT_WITH_AUTH.post(`/orders/${id}/stores/${vendorId}/cancel`, { reason });
+  },
+
   getErranderOrders: () => {
     return GATEWAY_ENDPOINT_WITH_AUTH.get('/orders/available');
   },
