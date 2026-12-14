@@ -62,6 +62,27 @@
  </NuxtLink>
  </div>
  
+ <!-- Mobile recent list -->
+ <div class="dashboard-mobile-list xl:hidden">
+  <template v-if="isServiceProvider">
+   <button v-for="item in appointmentsList.slice(0, 5)" :key="item._id" type="button" class="dash-mobile-row" @click="$router.push('/dashboard/appointments')">
+    <span class="dash-mobile-icon">📅</span>
+    <div class="dash-mobile-main"><b>{{ item.customer?.firstName }} {{ item.customer?.lastName }}</b><small>{{ item.items?.[0]?.service?.name || 'Service' }} · {{ item.startTime }} - {{ item.endTime }}</small></div>
+    <span :class="getStatusBadge(item.status)" class="dash-mobile-badge">{{ item.status.replace(/_/g, ' ') }}</span>
+    <ChevronRight class="h-4 w-4" />
+   </button>
+  </template>
+  <template v-else>
+   <button v-for="item in orders.slice(0, 5)" :key="item._id" type="button" class="dash-mobile-row" @click="$router.push('/dashboard/orders')">
+    <span class="dash-mobile-icon">🧾</span>
+    <div class="dash-mobile-main"><b>{{ item.customer?.firstName }} {{ item.customer?.lastName }}</b><small>#{{ item.orderNumber }} · {{ item.items?.length || 0 }} items</small></div>
+    <span class="dash-mobile-amount">₦{{ (item.total || item.price || 0).toLocaleString() }}</span>
+    <ChevronRight class="h-4 w-4" />
+   </button>
+  </template>
+ </div>
+
+ <div class="hidden xl:block">
  <UiTable 
  :columns="isServiceProvider ? appointmentColumns : orderColumns" 
  :items="isServiceProvider ? appointmentsList.slice(0, 5) : orders.slice(0, 5)" 
@@ -113,6 +134,7 @@
  </button>
  </template>
  </UiTable>
+ </div>
  
  <!-- Onboarding Guide if no orders/appointments -->
  <div v-if="(isServiceProvider ? appointmentsList.length === 0 : orders.length === 0) && !(isServiceProvider ? loadingAppointments : loadingOrders)" class="p-4 md:p-6 bg-[#FF5C1A]/5 border-t border-[#FF5C1A]/10 flex flex-col md:flex-row items-center justify-between gap-4 mt-auto">
@@ -230,7 +252,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { 
  ShoppingBag, Clock, TrendingUp, Building, Inbox, 
- Settings, ArrowRight, CheckCircle, Banknote, Megaphone, Package, Star, ShieldCheck, Share2, Calendar, Globe, ExternalLink
+ Settings, ArrowRight, CheckCircle, Banknote, Megaphone, Package, Star, ShieldCheck, Share2, Calendar, Globe, ExternalLink, ChevronRight
 } from 'lucide-vue-next';
 
 import { vendors_api } from '@/api_factory/modules/vendors';
@@ -373,4 +395,16 @@ onMounted(fetchDashboardData);
 <style scoped>
 .animate-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+
+/* ===== Mobile dashboard recent list ===== */
+.dashboard-mobile-list { display: grid; gap: 8px; }
+.dash-mobile-row { display: flex; align-items: center; gap: 9px; width: 100%; border: 1px solid #e9e0d5; border-radius: 14px; background: #fff; padding: 11px; color: #17110c; text-align: left; box-shadow: 0 5px 14px rgba(50,30,12,.04); }
+.dash-mobile-icon { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 10px; background: #fff4ea; font-size: 15px; }
+.dash-mobile-main { min-width: 0; flex: 1; }
+.dash-mobile-main b { display: block; overflow: hidden; font-size: 10.5px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.dash-mobile-main small { display: block; margin-top: 2px; overflow: hidden; color: #9b8e80; font-size: 7.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dash-mobile-badge { flex: none; border-radius: 6px; padding: 4px 5px; font-size: 6.5px; font-weight: 800; }
+.dash-mobile-amount { flex: none; font-size: 9px; font-weight: 900; }
+.dash-mobile-row > svg { flex: none; color: #b6a99c; width: 13px; height: 13px; }
 </style>

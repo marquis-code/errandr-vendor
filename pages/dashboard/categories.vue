@@ -22,8 +22,27 @@
       </div>
     </div>
 
+    <!-- Mobile category cards -->
+    <div class="vendor-category-cards lg:hidden">
+      <article v-for="category in categories" :key="(category as any)._id" class="vendor-category-card">
+        <div class="vendor-category-media">
+          <img v-if="(category as any).image" :src="(category as any).image" alt="" />
+          <Folder v-else class="h-6 w-6" />
+        </div>
+        <div class="vendor-category-main">
+          <h3>{{ (category as any).name }}</h3>
+          <p>{{ (category as any).description || 'No description' }}</p>
+          <span :class="(category as any).isActive ? 'is-on' : 'is-off'">{{ (category as any).isActive ? 'Active' : 'Inactive' }}</span>
+        </div>
+        <div class="vendor-category-actions">
+          <button type="button" aria-label="Edit category" @click="editCategory(category as any)"><Edit2 class="h-4 w-4" /></button>
+          <button type="button" class="is-red" aria-label="Delete category" @click="confirmDelete(category as any)"><Trash2 class="h-4 w-4" /></button>
+        </div>
+      </article>
+    </div>
+
     <!-- Items Table -->
-    <div class="bg-white rounded-md overflow-hidden min-h-[500px]">
+    <div class="hidden lg:block bg-white rounded-md overflow-hidden min-h-[500px]">
       <UiTable  
         :columns="categoryColumns" 
         :items="categories" 
@@ -151,4 +170,20 @@ onMounted(() => {
 <style scoped>
 .animate-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+
+/* ===== Mobile category cards ===== */
+.vendor-category-cards { display: grid; gap: 9px; }
+.vendor-category-card { display: flex; align-items: center; gap: 10px; border: 1px solid #e8ded2; border-radius: 15px; background: #fff; padding: 11px; box-shadow: 0 6px 16px rgba(50,30,12,.04); }
+.vendor-category-media { display: grid; place-items: center; flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: 11px; background: #fff3e8; color: #d8561f; }
+.vendor-category-media img { width: 100%; height: 100%; object-fit: cover; }
+.vendor-category-main { min-width: 0; flex: 1; }
+.vendor-category-main h3 { margin: 0; color: #17110c; font-size: 12px; font-weight: 900; letter-spacing: -.02em; }
+.vendor-category-main p { margin: 2px 0 5px; overflow: hidden; color: #9a8d80; font-size: 8px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.vendor-category-main span { border-radius: 999px; padding: 3px 7px; font-size: 6.5px; font-weight: 800; }
+.vendor-category-main .is-on { background: #e9faec; color: #247a43; }
+.vendor-category-main .is-off { background: #fff0ed; color: #c7544a; }
+.vendor-category-actions { display: flex; gap: 5px; }
+.vendor-category-actions button { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #e9dfd3; border-radius: 9px; background: #fbf8f3; color: #8b7e70; }
+.vendor-category-actions .is-red { border-color: #f4d5cf; background: #fff2ef; color: #cf5a4f; }
 </style>
