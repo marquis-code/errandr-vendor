@@ -138,7 +138,7 @@ import { Trash2, X } from 'lucide-vue-next'
 import { useCustomToast } from '@/composables/core/useCustomToast'
 
 definePageMeta({
-  layout: 'dashboard'
+  layout: 'vendor'
 })
 
 const profile = useCookie<any>('errandr_vendor_profile')

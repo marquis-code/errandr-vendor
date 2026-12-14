@@ -42,6 +42,7 @@
 </template>
 
 <script setup>
+definePageMeta({ layout: 'vendor' })
 import { ref, onMounted, computed } from 'vue'
 import { orders_api } from '@/api_factory/modules/orders'
 

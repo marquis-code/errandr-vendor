@@ -160,6 +160,7 @@
 </template>
 
 <script setup lang="ts">
+definePageMeta({ layout: 'vendor' })
 import { onMounted, ref } from 'vue';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 

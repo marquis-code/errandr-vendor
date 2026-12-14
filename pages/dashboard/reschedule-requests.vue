@@ -60,7 +60,7 @@ import { exam_mode_api } from '@/api_factory/modules/exam-mode'
 import { useCookie } from '#app'
 
 definePageMeta({
-  layout: 'dashboard'
+  layout: 'vendor'
 })
 
 const profile = useCookie<any>('errandr_vendor_profile')
