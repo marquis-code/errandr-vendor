@@ -135,24 +135,24 @@
       <!-- Ledger -->
       <section class="bg-white rounded-lg border border-gray-25 overflow-hidden">
         <div class="p-4 border-b border-gray-100">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="wallet-ledger-head flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
               <h3 class="font-bold text-gray-900 text-sm">Ledger History</h3>
               <span class="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px] font-semibold">{{ filteredTransactions.length }}</span>
             </div>
             
             <!-- Filters -->
-            <div class="flex items-center gap-2 flex-wrap">
-              <div class="w-32 relative">
+            <div class="wallet-filters flex items-center gap-2 flex-wrap">
+              <div class="wallet-filter-type w-32 relative">
                 <UiSelectInput v-model="filterType" :options="[{label: 'All Types', value: 'all'}, {label: 'Credits Only', value: 'credit'}, {label: 'Debits Only', value: 'debit'}]" class="w-full h-8 !min-h-[32px] text-sm !px-2 rounded-lg bg-white focus:ring-1 focus:ring-gray-300" />
               </div>
-              <div class="w-32">
+              <div class="wallet-filter-date w-32">
                 <UiDatePicker v-model="filterDateFrom" placeholder="From" />
               </div>
-              <div class="w-32">
+              <div class="wallet-filter-date w-32">
                 <UiDatePicker v-model="filterDateTo" placeholder="To" />
               </div>
-              <button v-if="filterType !== 'all' || filterDateFrom || filterDateTo" @click="clearFilters" class="px-2 py-1.5 text-sm text-gray-500 hover:text-gray-700 font-medium">
+              <button v-if="filterType !== 'all' || filterDateFrom || filterDateTo" @click="clearFilters" class="wallet-clear px-2 py-1.5 text-sm text-gray-500 hover:text-gray-700 font-medium">
                 Clear
               </button>
             </div>
@@ -171,7 +171,27 @@
             <p class="text-gray-400 text-sm max-w-sm">{{ transactions.length === 0 ? 'Start selling to see your history.' : 'Try adjusting the filters above.' }}</p>
           </div>
           
-          <div v-else class="overflow-x-auto">
+          <div v-else>
+            <div class="wallet-ledger-cards lg:hidden">
+              <article v-for="tx in filteredTransactions" :key="tx._id" class="wallet-tx-card">
+                <div class="wallet-tx-top">
+                  <span class="wallet-tx-icon" :class="tx.type === 'credit' ? 'is-credit' : 'is-debit'">
+                    <svg v-if="tx.type === 'credit'" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" /></svg>
+                    <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" /></svg>
+                  </span>
+                  <div class="wallet-tx-main">
+                    <h4>{{ tx.description }}</h4>
+                    <p v-if="tx.order">REF: SEC-{{ tx._id?.slice(-8).toUpperCase() }}</p>
+                  </div>
+                  <b class="wallet-tx-amount" :class="tx.type === 'credit' ? 'is-credit' : 'is-debit'">{{ tx.type === 'credit' ? '+' : '-' }}₦{{ tx.amount.toLocaleString() }}</b>
+                </div>
+                <div class="wallet-tx-bottom">
+                  <span>{{ formatDate(tx.createdAt) }} · {{ formatTime(tx.createdAt) }}</span>
+                  <button type="button" @click="downloadReceipt(tx._id)"><Download class="h-3.5 w-3.5" /> Receipt</button>
+                </div>
+              </article>
+            </div>
+            <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left">
               <thead>
                 <tr class="bg-gray-50 border-b border-gray-100">
@@ -213,6 +233,7 @@
                 </tr>
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </section>
@@ -480,4 +501,31 @@ onMounted(async () => {
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+
+/* ===== Wallet ledger: mobile filter panel and transaction cards ===== */
+.wallet-ledger-cards { display: grid; gap: 9px; padding: 4px 0 6px; }
+.wallet-tx-card { border: 1px solid #e8ded2; border-radius: 15px; background: #fff; padding: 12px; box-shadow: 0 6px 15px rgba(50,30,12,.04); }
+.wallet-tx-top { display: flex; align-items: flex-start; gap: 9px; }
+.wallet-tx-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; }
+.wallet-tx-icon.is-credit { background: #e9faec; color: #299354; }
+.wallet-tx-icon.is-debit { background: #fff0f0; color: #c7544a; }
+.wallet-tx-main { min-width: 0; flex: 1; }
+.wallet-tx-main h4 { margin: 0; color: #1c1611; font-size: 10.5px; line-height: 1.25; font-weight: 800; }
+.wallet-tx-main p { margin: 3px 0 0; color: #a09385; font-family: ui-monospace, monospace; font-size: 7px; }
+.wallet-tx-amount { flex: none; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; }
+.wallet-tx-amount.is-credit { color: #16834d; }
+.wallet-tx-amount.is-debit { color: #17110c; }
+.wallet-tx-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; border-top: 1px dashed #eee4d8; padding-top: 9px; }
+.wallet-tx-bottom > span { color: #938678; font-size: 7.5px; font-weight: 600; }
+.wallet-tx-bottom button { display: inline-flex; align-items: center; gap: 3px; border: 1px solid #e4d9cc; border-radius: 7px; background: #fffdf9; padding: 5px 7px; color: #6f6357; font: inherit; font-size: 7.5px; font-weight: 800; }
+@media (max-width: 639px) {
+  .wallet-ledger-head { align-items: stretch; gap: 13px; }
+  .wallet-ledger-head > div:first-child { justify-content: space-between; }
+  .wallet-filters { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .wallet-filter-type, .wallet-filter-date, .wallet-clear { grid-column: auto; width: 100%; }
+  .wallet-filter-date { margin-top: 2px; }
+  .wallet-filter-type { min-height: 38px; }
+  .wallet-clear { border: 1px solid #e5d9cc; border-radius: 8px; background: #fffaf5; padding: 8px; }
+}
 </style>
