@@ -114,7 +114,28 @@
   <!-- ═══════════════════════════════════════════ -->
   <!-- PRODUCTS TABLE (Items Tab)                 -->
   <!-- ═══════════════════════════════════════════ -->
-  <div v-if="activeTab === 'items'" class="bg-white rounded-2xl border border-gray-25 shadow-sm overflow-hidden mt-4">
+  <div v-if="activeTab === 'items'" class="vendor-product-cards lg:hidden">
+   <article v-for="product in filteredProducts" :key="(product as any)._id" class="vendor-product-card">
+    <div class="vendor-product-media">
+     <img :src="(product as any).image || (product as any).images?.[0] || '/placeholder-food.jpg'" :alt="(product as any).name" />
+    </div>
+    <div class="vendor-product-info">
+     <p class="vendor-product-cat">{{ (product as any).category?.name || (product as any).categoryId?.name || (product as any).category || 'Uncategorized' }}</p>
+     <h3>{{ (product as any).name }}</h3>
+     <div class="vendor-product-meta">
+      <b>₦{{ ((product as any).pricePerPortion || (product as any).price || 0).toLocaleString() }}</b>
+      <span :class="stockTextClass(product as any)"><i :class="stockDotClass(product as any)" /> {{ stockLabel(product as any) }}</span>
+     </div>
+     <button type="button" class="vendor-product-status" :class="(product as any).isAvailable ? 'is-on' : 'is-off'" @click="quickToggleAvailability(product as any)">{{ (product as any).isAvailable ? 'Available' : 'Unavailable' }}</button>
+     <div class="vendor-product-actions">
+      <button type="button" @click="viewProductDetails(product as any)"><Eye class="h-3.5 w-3.5" /> View</button>
+      <button type="button" class="is-blue" @click="editProduct(product as any)"><Edit2 class="h-3.5 w-3.5" /> Edit</button>
+      <button type="button" class="is-red" @click="confirmDelete(product as any)"><Trash2 class="h-3.5 w-3.5" /> Delete</button>
+     </div>
+    </div>
+   </article>
+  </div>
+  <div v-if="activeTab === 'items'" class="hidden lg:block bg-white rounded-2xl border border-gray-25 shadow-sm overflow-hidden mt-4">
    <UiTable
     :columns="productColumns"
     :items="filteredProducts"
@@ -505,3 +526,24 @@ onMounted(() => {
 
 
 </script>
+
+/* ===== Mobile product cards ===== */
+.vendor-product-cards { display: grid; gap: 10px; margin-top: 15px; }
+.vendor-product-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; border: 1px solid #e8ded2; border-radius: 15px; background: #fff; padding: 10px; box-shadow: 0 7px 18px rgba(50,30,12,.05); }
+.vendor-product-media { overflow: hidden; border-radius: 11px; background: #f6f0e8; aspect-ratio: 1; }
+.vendor-product-media img { width: 100%; height: 100%; object-fit: cover; }
+.vendor-product-info { min-width: 0; padding: 2px 1px; }
+.vendor-product-cat { margin: 0 0 3px; color: #a49586; font-size: 6.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.vendor-product-info h3 { margin: 0; color: #1c1611; font-size: 14px; line-height: 1.15; font-weight: 900; letter-spacing: -.025em; }
+.vendor-product-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; }
+.vendor-product-meta b { font-size: 12px; font-weight: 900; }
+.vendor-product-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; }
+.vendor-product-meta span i { width: 5px; height: 5px; border-radius: 999px; }
+.vendor-product-status { margin-top: 7px; border: 0; border-radius: 999px; padding: 4px 7px; font: inherit; font-size: 7px; font-weight: 800; }
+.vendor-product-status.is-on { background: #e9faec; color: #247a43; }
+.vendor-product-status.is-off { background: #fff0ed; color: #c7544a; }
+.vendor-product-actions { display: flex; gap: 4px; margin-top: 9px; }
+.vendor-product-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: 1; border: 1px solid #e7ddd1; border-radius: 6px; background: #fbf8f3; padding: 6px 3px; color: #61564b; font: inherit; font-size: 7px; font-weight: 800; }
+.vendor-product-actions .is-blue { border-color: #d6e4fa; background: #eff5ff; color: #356fa7; }
+.vendor-product-actions .is-red { border-color: #f4d3ce; background: #fff0ed; color: #c7544a; }
+

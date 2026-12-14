@@ -41,8 +41,25 @@
  </div>
  </div>
 
+ <!-- Mobile order cards -->
+ <div class="vendor-order-cards lg:hidden">
+  <button v-for="order in filteredOrders" :key="(order as any)._id" type="button" class="vendor-order-card" @click="selectedOrder = order">
+   <div class="vendor-order-top">
+    <span class="vendor-order-emoji">{{ (order as any).status === 'pending' ? '🔔' : statusEmoji((order as any).status) }}</span>
+    <div><b>#{{ (order as any).orderNumber }}</b><small>{{ timeAgo((order as any).createdAt) }}</small></div>
+    <span :class="getStatusBadge((order as any).storeStatus || (order as any).status)" class="vendor-order-status">{{ formatStatus((order as any).storeStatus || (order as any).status) }}</span>
+   </div>
+   <div class="vendor-order-body">
+    <div><small>CUSTOMER</small><b>{{ (order as any).customer?.firstName }} {{ (order as any).customer?.lastName }}</b></div>
+    <div><small>ITEMS</small><b>{{ (order as any).items?.length || 0 }} items</b></div>
+    <div><small>AMOUNT</small><b>₦{{ getVendorEarnings(order as any).toLocaleString() }}</b></div>
+   </div>
+   <span class="vendor-order-chevron"><ChevronRight class="h-4 w-4" /></span>
+  </button>
+ </div>
+
  <!-- Orders Table -->
- <div class="bg-white rounded-2xl border border-gray-25 shadow-sm overflow-hidden min-h-[500px]">
+ <div class="hidden lg:block bg-white rounded-2xl border border-gray-25 shadow-sm overflow-hidden min-h-[500px]">
  <UiTable
  :columns="orderColumns"
  :items="filteredOrders"
@@ -684,5 +701,21 @@ onMounted(async () => {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .animate-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+
+/* ===== Mobile order list ===== */
+.vendor-order-cards { display: grid; gap: 10px; }
+.vendor-order-card { position: relative; width: 100%; border: 1px solid #e9e0d5; border-radius: 15px; background: #fff; padding: 14px; color: #17110c; text-align: left; box-shadow: 0 7px 18px rgba(50,30,12,.05); }
+.vendor-order-top { display: flex; align-items: center; gap: 10px; }
+.vendor-order-emoji { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: #fff5ed; font-size: 17px; }
+.vendor-order-top > div { min-width: 0; }
+.vendor-order-top b { display: block; font-size: 12px; font-weight: 900; letter-spacing: -.02em; }
+.vendor-order-top small { display: block; margin-top: 2px; color: #988b7e; font-size: 8px; font-weight: 600; }
+.vendor-order-status { margin-left: auto; flex: none; border-radius: 7px; padding: 5px 8px; font-size: 8px; font-weight: 800; }
+.vendor-order-body { display: grid; grid-template-columns: 1.3fr .7fr .9fr; gap: 8px; margin-top: 13px; border-top: 1px dashed #ece3d8; padding-top: 11px; }
+.vendor-order-body small { display: block; color: #a09385; font-size: 6.5px; font-weight: 900; letter-spacing: .08em; }
+.vendor-order-body b { display: block; margin-top: 3px; overflow: hidden; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.vendor-order-chevron { position: absolute; right: 11px; bottom: 11px; color: #b9ac9e; }
+@media (min-width: 1024px) { .vendor-order-cards { display: none; } }
 </style>
 
