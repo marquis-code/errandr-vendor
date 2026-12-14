@@ -133,7 +133,7 @@
       </div>
 
       <!-- Ledger -->
-      <section class="bg-white rounded-lg border border-gray-25 overflow-hidden">
+      <section class="vendor-ledger-section bg-white rounded-lg border border-gray-25">
         <div class="p-4 border-b border-gray-100">
           <div class="wallet-ledger-head flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2">
@@ -142,19 +142,32 @@
             </div>
             
             <!-- Filters -->
-            <div class="wallet-filters flex items-center gap-2 flex-wrap">
-              <div class="wallet-filter-type w-32 relative">
-                <UiSelectInput v-model="filterType" :options="[{label: 'All Types', value: 'all'}, {label: 'Credits Only', value: 'credit'}, {label: 'Debits Only', value: 'debit'}]" class="w-full h-8 !min-h-[32px] text-sm !px-2 rounded-lg bg-white focus:ring-1 focus:ring-gray-300" />
+            <div class="wallet-filter-panel">
+              <div class="wallet-filter-grid">
+                <div class="wallet-filter-field">
+                  <span>TRANSACTION TYPE</span>
+                  <div class="wallet-select-wrap">
+                    <select v-model="filterType" class="wallet-select" aria-label="Transaction type">
+                      <option value="all">All Types</option>
+                      <option value="credit">Credits Only</option>
+                      <option value="debit">Debits Only</option>
+                    </select>
+                    <ChevronDown class="wallet-select-chev" />
+                  </div>
+                </div>
+                <div class="wallet-filter-field">
+                  <span>FROM DATE</span>
+                  <UiVendorDatePicker v-model="filterDateFrom" placeholder="Start date" />
+                </div>
+                <div class="wallet-filter-field">
+                  <span>TO DATE</span>
+                  <UiVendorDatePicker v-model="filterDateTo" placeholder="End date" />
+                </div>
               </div>
-              <div class="wallet-filter-date w-32">
-                <UiDatePicker v-model="filterDateFrom" placeholder="From" />
+              <div v-if="filterType !== 'all' || filterDateFrom || filterDateTo" class="wallet-filter-active">
+                <span>Filters applied</span>
+                <button type="button" @click="clearFilters"><X class="h-3.5 w-3.5" /> Reset filters</button>
               </div>
-              <div class="wallet-filter-date w-32">
-                <UiDatePicker v-model="filterDateTo" placeholder="To" />
-              </div>
-              <button v-if="filterType !== 'all' || filterDateFrom || filterDateTo" @click="clearFilters" class="wallet-clear px-2 py-1.5 text-sm text-gray-500 hover:text-gray-700 font-medium">
-                Clear
-              </button>
             </div>
           </div>
         </div>
@@ -336,11 +349,11 @@
             <div class="space-y-3">
               <div>
                 <label class="text-sm font-medium text-gray-500 mb-1 block">From</label>
-                <UiDatePicker v-model="statementFrom" class="w-full" />
+                <UiVendorDatePicker v-model="statementFrom" placeholder="Start date" />
               </div>
               <div>
                 <label class="text-sm font-medium text-gray-500 mb-1 block">To</label>
-                <UiDatePicker v-model="statementTo" class="w-full" />
+                <UiVendorDatePicker v-model="statementTo" placeholder="End date" />
               </div>
             </div>
             <div class="flex gap-3">
@@ -356,7 +369,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue';
-import { CreditCard, TrendingUp, ShieldCheck, ArrowUpRight, ArrowDownLeft, Settings as SettingsIcon, Banknote, HelpCircle, X, Building2, AlertCircle, Store, Loader2, Download } from 'lucide-vue-next';
+import { CreditCard, TrendingUp, ShieldCheck, ArrowUpRight, ArrowDownLeft, Settings as SettingsIcon, Banknote, HelpCircle, X, Building2, AlertCircle, Store, Loader2, Download, ChevronDown } from 'lucide-vue-next';
 import { useWallet } from '@/composables/modules/wallets';
 import { useCustomToast } from '@/composables/core/useCustomToast';
 import SideDrawer from '@/components/ui/SideDrawer.vue';
@@ -527,5 +540,29 @@ onMounted(async () => {
   .wallet-filter-date { margin-top: 2px; }
   .wallet-filter-type { min-height: 38px; }
   .wallet-clear { border: 1px solid #e5d9cc; border-radius: 8px; background: #fffaf5; padding: 8px; }
+}
+
+
+/* ===== Ledger filter panel: custom select + custom date pickers ===== */
+.vendor-ledger-section { overflow: visible; }
+.wallet-filter-panel { margin-top: 13px; border: 1px solid #eee3d5; border-radius: 14px; background: #fffaf5; padding: 12px; }
+.wallet-filter-grid { display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 9px; align-items: end; }
+.wallet-filter-field { min-width: 0; }
+.wallet-filter-field > span { display: block; margin: 0 0 5px 2px; color: #8a7b6c; font-size: 6.5px; font-weight: 900; letter-spacing: .1em; }
+.wallet-select-wrap { position: relative; }
+.wallet-select { width: 100%; height: 40px; appearance: none; border: 1px solid #e5dbce; border-radius: 11px; background: #fff; padding: 0 28px 0 10px; color: #17110c; font: inherit; font-size: 10px; font-weight: 700; outline: none; }
+.wallet-select:focus { border-color: #f26a2e; box-shadow: 0 0 0 3px rgba(242,106,46,.1); }
+.wallet-select-chev { position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); color: #9c8d7e; pointer-events: none; }
+.wallet-filter-active { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; border-top: 1px dashed #e6d9ca; padding-top: 9px; }
+.wallet-filter-active span { color: #8c7c6d; font-size: 8px; font-weight: 700; }
+.wallet-filter-active button { display: inline-flex; align-items: center; gap: 3px; border: 1px solid #f0c9b4; border-radius: 999px; background: #fff; padding: 6px 9px; color: #c45320; font: inherit; font-size: 8px; font-weight: 800; cursor: pointer; }
+@media (max-width: 1023px) {
+  .wallet-filter-grid { grid-template-columns: 1fr 1fr; }
+  .wallet-filter-field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 639px) {
+  .wallet-filter-grid { grid-template-columns: 1fr; gap: 10px; }
+  .wallet-filter-field:first-child { grid-column: auto; }
+  .wallet-filter-panel { padding: 12px; }
 }
 </style>
