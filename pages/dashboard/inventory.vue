@@ -527,6 +527,7 @@ onMounted(() => {
 
 </script>
 
+<style scoped>
 /* ===== Mobile product cards ===== */
 .vendor-product-cards { display: grid; gap: 10px; margin-top: 15px; }
 .vendor-product-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; border: 1px solid #e8ded2; border-radius: 15px; background: #fff; padding: 10px; box-shadow: 0 7px 18px rgba(50,30,12,.05); }
@@ -546,4 +547,4 @@ onMounted(() => {
 .vendor-product-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: 1; border: 1px solid #e7ddd1; border-radius: 6px; background: #fbf8f3; padding: 6px 3px; color: #61564b; font: inherit; font-size: 7px; font-weight: 800; }
 .vendor-product-actions .is-blue { border-color: #d6e4fa; background: #eff5ff; color: #356fa7; }
 .vendor-product-actions .is-red { border-color: #f4d3ce; background: #fff0ed; color: #c7544a; }
-
+</style>
