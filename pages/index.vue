@@ -15,13 +15,51 @@
           <button type="button" class="v-burger" aria-label="Open menu" @click="mobileNav = !mobileNav"><Menu class="h-5 w-5" /></button>
         </div>
       </nav>
-      <div v-if="mobileNav" class="v-mobile-nav">
-        <a href="#features" @click="mobileNav = false">Features</a>
-        <a href="#stories" @click="mobileNav = false">Success Stories</a>
-        <a href="#faq" @click="mobileNav = false">FAQ</a>
-        <a href="#contact" @click="mobileNav = false">Contact</a>
-        <NuxtLink to="/auth/login" @click="mobileNav = false">Log In</NuxtLink>
-      </div>
+      <Teleport to="body">
+        <Transition name="vm-fade">
+          <div v-if="mobileNav" class="vm-shell">
+            <div class="vm-glow" aria-hidden="true" />
+            <header class="vm-top">
+              <NuxtLink to="/" class="vm-logo" @click="mobileNav = false"><img src="@/assets/img/logo-light-white.png" alt="Erranders" /></NuxtLink>
+              <button type="button" class="vm-close" aria-label="Close menu" @click="mobileNav = false"><X class="h-5 w-5" /></button>
+            </header>
+
+            <div v-if="isLoggedIn" class="vm-user">
+              <span class="vm-avatar">{{ vendorInitial }}</span>
+              <div><small>SIGNED IN AS VENDOR</small><h2>{{ vendorName }}</h2><p>{{ user?.email }}</p></div>
+            </div>
+            <div v-else class="vm-guest">
+              <span class="vm-kicker">VENDOR ACCESS</span>
+              <h2>Sell where<br />students <em>already are.</em></h2>
+              <p>Launch your campus store, manage orders and get paid straight to your bank.</p>
+              <div><NuxtLink to="/auth/register" class="vm-primary" @click="mobileNav = false">Start Free <ArrowRight class="h-4 w-4" /></NuxtLink><NuxtLink to="/auth/login" class="vm-secondary" @click="mobileNav = false">Log in</NuxtLink></div>
+            </div>
+
+            <NuxtLink v-if="isLoggedIn" to="/dashboard" class="vm-dashboard" @click="mobileNav = false">Open Vendor Dashboard <ArrowRight class="h-4 w-4" /></NuxtLink>
+
+            <nav class="vm-links">
+              <p>EXPLORE</p>
+              <a href="#features" @click="mobileNav = false"><span><Zap class="h-4 w-4" /> Features</span><ChevronRight class="h-4 w-4" /></a>
+              <a href="#stories" @click="mobileNav = false"><span><Quote class="h-4 w-4" /> Success Stories</span><ChevronRight class="h-4 w-4" /></a>
+              <a href="#faq" @click="mobileNav = false"><span><ClipboardList class="h-4 w-4" /> FAQ</span><ChevronRight class="h-4 w-4" /></a>
+              <a href="#contact" @click="mobileNav = false"><span><Store class="h-4 w-4" /> Contact</span><ChevronRight class="h-4 w-4" /></a>
+            </nav>
+
+            <div v-if="isLoggedIn" class="vm-quick">
+              <NuxtLink to="/dashboard/orders" @click="mobileNav = false"><ClipboardList class="h-4 w-4" /> Orders</NuxtLink>
+              <NuxtLink to="/dashboard/wallet" @click="mobileNav = false"><Wallet class="h-4 w-4" /> Wallet</NuxtLink>
+              <NuxtLink to="/dashboard/chats" @click="mobileNav = false"><MessageSquare class="h-4 w-4" /> Chats</NuxtLink>
+              <NuxtLink to="/dashboard/settings" @click="mobileNav = false"><Settings class="h-4 w-4" /> Settings</NuxtLink>
+            </div>
+
+            <footer class="vm-footer">
+              <p><span /> Erranders Vendor Network</p>
+              <button v-if="isLoggedIn" type="button" @click="logoutVendor"><LogOut class="h-4 w-4" /> Log out</button>
+              <NuxtLink v-else to="/auth/login" @click="mobileNav = false">Already a vendor? <ArrowRight class="h-4 w-4" /></NuxtLink>
+            </footer>
+          </div>
+        </Transition>
+      </Teleport>
     </header>
 
     <main>
@@ -178,10 +216,12 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useUser } from '@/composables/modules/auth/user'
 import {
   ArrowRight, ArrowUpRight, CheckCircle2, Store, TrendingUp, Zap, Activity,
   ClipboardList, BarChart3, Menu, Bell, Banknote, Utensils, Scissors,
-  ShoppingCart, ShoppingBag, Calculator, Quote
+  ShoppingCart, ShoppingBag, Calculator, Quote, X, ChevronRight, Wallet,
+  MessageSquare, Settings, LogOut
 } from 'lucide-vue-next'
 
 definePageMeta({ layout: false })
@@ -191,7 +231,11 @@ useHead({
   meta: [{ name: 'description', content: 'Sell to 30,000+ students on campus. Launch a free campus store, manage orders and appointments, and get instant escrow payouts with Erranders.' }],
 })
 
+const { isLoggedIn, user, logOut } = useUser()
 const mobileNav = ref(false)
+const vendorName = computed(() => `${user.value?.firstName || ''} ${user.value?.lastName || ''}`.trim() || user.value?.email || 'Campus Vendor')
+const vendorInitial = computed(() => (user.value?.firstName?.[0] || user.value?.email?.[0] || 'V').toUpperCase())
+const logoutVendor = () => { mobileNav.value = false; logOut(); navigateTo('/') }
 const calcDailyOrders = ref(18)
 const calcAvgValue = ref(2500)
 const calcMonthlyRevenue = computed(() => calcDailyOrders.value * calcAvgValue.value * 30)
@@ -452,4 +496,45 @@ const successStories = [
   .v-story-grid { grid-template-columns: 1fr; }
   .v-footer-bottom { flex-direction: column; }
 }
+
+
+/* ===== Full-screen vendor landing menu ===== */
+.vm-shell { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; overflow-y: auto; background: #0e0b09; padding: 18px 18px calc(16px + env(safe-area-inset-bottom)); color: #fff; }
+.vm-glow { position: fixed; top: -120px; right: -100px; width: 330px; height: 330px; border-radius: 999px; background: #f26a2e; opacity: .28; filter: blur(85px); pointer-events: none; }
+.vm-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.vm-logo img { display: block; width: 108px; height: auto; }
+.vm-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.06); color: #fff; }
+.vm-user { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; margin-top: 25px; }
+.vm-avatar { display: grid; place-items: center; flex: none; width: 51px; height: 51px; border-radius: 15px; background: #f26a2e; color: #15100c; font-size: 19px; font-weight: 900; }
+.vm-user small { color: #f26a2e; font-size: 6.5px; font-weight: 900; letter-spacing: .14em; }
+.vm-user h2 { margin: 2px 0 0; font-size: 21px; line-height: 1.05; font-weight: 900; letter-spacing: -.045em; }
+.vm-user p { margin: 2px 0 0; color: #96897c; font-size: 8px; }
+.vm-guest { position: relative; z-index: 1; margin-top: 26px; }
+.vm-kicker { color: #f26a2e; font-size: 7px; font-weight: 900; letter-spacing: .16em; }
+.vm-guest h2 { margin: 7px 0 0; font-size: 35px; line-height: .94; font-weight: 900; letter-spacing: -.06em; }
+.vm-guest h2 em { color: #f26a2e; font-family: Georgia, serif; font-weight: 500; font-style: italic; }
+.vm-guest > p { margin: 11px 0 16px; color: #a39689; font-size: 11px; line-height: 1.5; }
+.vm-guest > div { display: grid; grid-template-columns: 1.25fr .75fr; gap: 7px; }
+.vm-primary, .vm-secondary { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 12px 10px; font-size: 10px; font-weight: 900; text-decoration: none; }
+.vm-primary { background: #f26a2e; color: #15100c; }
+.vm-secondary { border: 1px solid rgba(255,255,255,.2); color: #fff; }
+.vm-dashboard { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin-top: 15px; border-radius: 9px; background: #f26a2e; padding: 13px 14px; color: #15100c; font-size: 11px; font-weight: 900; text-decoration: none; }
+.vm-links { position: relative; z-index: 1; display: grid; gap: 1px; margin-top: 21px; }
+.vm-links > p { margin: 0 0 5px; color: #82766a; font-size: 6.5px; font-weight: 900; letter-spacing: .15em; }
+.vm-links a { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.1); padding: 13px 2px; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.vm-links a > span { display: flex; align-items: center; gap: 8px; }
+.vm-links a svg:first-child { width: 15px; color: #f26a2e; }
+.vm-links a > svg:last-child { width: 14px; color: #655b51; }
+.vm-quick { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.vm-quick a { display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.13); border-radius: 8px; padding: 10px; color: #d6c9bd; font-size: 9px; font-weight: 700; text-decoration: none; }
+.vm-quick a svg { width: 14px; color: #f26a2e; }
+.vm-footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 18px; color: #7d7064; font-size: 7px; }
+.vm-footer p { display: flex; align-items: center; gap: 5px; margin: 0; }
+.vm-footer p span { width: 5px; height: 5px; border-radius: 999px; background: #35d06a; box-shadow: 0 0 0 3px rgba(53,208,106,.12); }
+.vm-footer button, .vm-footer a { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 7px; background: rgba(255,255,255,.06); padding: 8px 9px; color: #e5a28d; font: inherit; font-size: 8px; font-weight: 800; text-decoration: none; }
+.vm-fade-enter-active, .vm-fade-leave-active { transition: opacity .22s ease; }
+.vm-fade-enter-from, .vm-fade-leave-to { opacity: 0; }
+.vm-fade-enter-active .vm-user, .vm-fade-enter-active .vm-guest, .vm-fade-enter-active .vm-dashboard { animation: vmIn .4s cubic-bezier(.16,1,.3,1) both; }
+.vm-fade-enter-active .vm-links, .vm-fade-enter-active .vm-quick { animation: vmIn .4s .06s cubic-bezier(.16,1,.3,1) both; }
+@keyframes vmIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 </style>
