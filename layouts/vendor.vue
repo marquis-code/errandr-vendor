@@ -196,6 +196,21 @@
     <!-- Main Content Area -->
     <main class="vendor-shell-main w-full overflow-x-hidden" :class="isSidebarMinimized ? 'lg:pl-20' : 'lg:pl-60'">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+        <section v-if="!isFullScreenRoute" class="vendor-page-hero">
+          <div class="vendor-hero-glow" aria-hidden="true" />
+          <div class="vendor-hero-dots" aria-hidden="true" />
+          <div class="vendor-hero-top">
+            <span class="vendor-hero-icon"><component :is="heroInfo.icon" class="h-5 w-5" /></span>
+            <span>MERCHANT WORKSPACE <i /> {{ heroDate }}</span>
+          </div>
+          <h2>{{ heroInfo.title }}</h2>
+          <p>{{ heroInfo.copy }}</p>
+          <div class="vendor-hero-chips">
+            <span><MapPin class="h-3.5 w-3.5" /> {{ vendorCampusName }}</span>
+            <span :class="{ on: profile?.isOnline }"><i /> Store {{ profile?.isOnline ? 'open' : 'closed' }}</span>
+          </div>
+          <component :is="heroInfo.icon" class="vendor-hero-watermark" aria-hidden="true" />
+        </section>
         <slot />
       </div>
     </main>
@@ -270,7 +285,8 @@ import {
   MapPin,
   Palette,
   Users,
-  BarChart3
+  BarChart3,
+  Store
 } from 'lucide-vue-next'
 import { useRealtimeNotifications, useUnreadChat } from '@/composables/core/useRealtimeNotifications'
 import { useVendorNotifications } from '@/composables/useVendorNotifications'
@@ -379,6 +395,38 @@ const vendorTabs = computed(() => {
 })
 
 const hasActiveTab = computed(() => vendorTabs.value.some((tab) => isActive(tab.path)))
+
+const isDashboardPath = computed(() => route.path === '/dashboard' || route.path.startsWith('/dashboard/'))
+
+const heroInfo = computed(() => {
+  const path = route.path
+  const entries = [
+    { prefix: '/dashboard/appointments', title: 'Appointments', copy: 'Manage bookings, schedules and client time without the back-and-forth.', icon: Calendar },
+    { prefix: '/dashboard/waitlist', title: 'Waitlist', copy: 'Keep track of students waiting for a slot and fill cancellations fast.', icon: Clock },
+    { prefix: '/dashboard/services', title: 'Services', copy: 'Shape your service menu, pricing and availability.', icon: Store },
+    { prefix: '/dashboard/team', title: 'Team', copy: 'Coordinate the people who keep your store running.', icon: Users },
+    { prefix: '/dashboard/orders', title: 'Active Orders', copy: 'Monitor incoming orders and keep every campus delivery moving.', icon: ClipboardList },
+    { prefix: '/dashboard/inventory', title: 'Inventory', copy: 'Control stock, availability and the products students see right now.', icon: Package },
+    { prefix: '/dashboard/pharmacy', title: 'Pharmacy', copy: 'Review prescriptions and keep pharmacy orders compliant and ready.', icon: Package },
+    { prefix: '/dashboard/insights', title: 'Insights', copy: 'See what sold, what is moving and where your next opportunity is.', icon: BarChart3 },
+    { prefix: '/dashboard/pre-orders', title: 'Advance Orders', copy: 'Plan ahead for scheduled and recurring customer orders.', icon: Clock },
+    { prefix: '/dashboard/categories', title: 'Store Categories', copy: 'Keep your catalogue organised so students find what they need faster.', icon: ClipboardList },
+    { prefix: '/dashboard/promotions', title: 'Promotions', copy: 'Create offers that turn campus attention into repeat orders.', icon: Megaphone },
+    { prefix: '/dashboard/chats', title: 'Chats', copy: 'Stay close to customers and answer questions in real time.', icon: MessageSquare },
+    { prefix: '/dashboard/page-builder', title: 'Storefront Designer', copy: 'Design the storefront students see when they discover your brand.', icon: Palette },
+    { prefix: '/dashboard/wallet', title: 'Wallet', copy: 'Track earnings, payouts and the money moving through your store.', icon: Wallet },
+    { prefix: '/dashboard/notifications', title: 'Notifications', copy: 'Never miss an order, booking or important account update.', icon: Bell },
+    { prefix: '/dashboard/settings', title: 'Merchant Settings', copy: 'Fine-tune your store profile, operations and financial preferences.', icon: Settings },
+    { prefix: '/dashboard/content-planner', title: 'Content Planner', copy: 'Plan promotions and content that keep your campus audience engaged.', icon: Megaphone },
+    { prefix: '/dashboard/exam-mode', title: 'Exam Mode', copy: 'Pause or adjust your store around the academic calendar.', icon: Clock },
+    { prefix: '/dashboard/forecasts', title: 'Forecasts', copy: 'Look ahead at demand and prepare your stock with confidence.', icon: BarChart3 },
+    { prefix: '/dashboard/reschedule-requests', title: 'Reschedule Requests', copy: 'Handle booking changes without losing the customer relationship.', icon: Clock },
+    { prefix: '/dashboard', title: 'Dashboard', copy: 'Your store at a glance — orders, revenue, ratings and what needs attention.', icon: LayoutDashboard },
+  ]
+  return entries.find((entry) => path.startsWith(entry.prefix)) || { title: 'Dashboard', copy: 'Your store at a glance — orders, revenue, ratings and what needs attention.', icon: LayoutDashboard }
+})
+
+const heroDate = computed(() => new Date().toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' }))
 
 const userDisplayName = computed(() => {
   if (!user.value) return 'Vendor'
@@ -550,4 +598,33 @@ watch(() => route.path, () => showMobileMenu.value = false)
 .v-mega-row.on .v-mega-row-arrow { color: #f26a2e; }
 .v-mega-footer { margin-top: 15px; }
 @media (max-width: 1023px) { .vendor-shell-main { padding-top: 10px; } }
+
+
+/* ===== Mobile page hero ===== */
+.vendor-page-hero { display: none; }
+@media (max-width: 1023px) {
+  .vendor-page-hero { position: relative; display: block; overflow: hidden; margin: 2px 0 18px; border-radius: 20px; background: #15100c; padding: 20px 19px 18px; color: #fff; box-shadow: 0 14px 30px rgba(20,17,14,.16); }
+  .vendor-hero-glow { position: absolute; right: -55px; top: -85px; width: 210px; height: 210px; border-radius: 999px; background: #f26a2e; opacity: .3; filter: blur(45px); }
+  .vendor-hero-dots { position: absolute; inset: 0; opacity: .18; background-image: radial-gradient(rgba(255,255,255,.5) .7px, transparent .7px); background-size: 16px 16px; }
+  .vendor-hero-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; color: #b9aa9c; font-size: 6.5px; font-weight: 900; letter-spacing: .13em; }
+  .vendor-hero-top > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
+  .vendor-hero-top i { width: 3px; height: 3px; border-radius: 999px; background: #f26a2e; }
+  .vendor-hero-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(242,106,46,.35); border-radius: 9px; background: rgba(242,106,46,.14); color: #f26a2e; }
+  .vendor-hero-icon svg { width: 17px; }
+  .vendor-page-hero h2 { position: relative; z-index: 1; margin: 14px 0 0; max-width: 280px; font-size: 29px; line-height: 1; font-weight: 900; letter-spacing: -.055em; }
+  .vendor-page-hero > p { position: relative; z-index: 1; max-width: 290px; margin: 8px 0 0; color: #b6a89b; font-size: 10px; line-height: 1.5; }
+  .vendor-hero-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
+  .vendor-hero-chips span { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.06); padding: 6px 8px; color: #d8ccc0; font-size: 7px; font-weight: 800; }
+  .vendor-hero-chips span i { width: 5px; height: 5px; border-radius: 999px; background: #d26355; }
+  .vendor-hero-chips span.on i { background: #35d06a; }
+  .vendor-hero-watermark { position: absolute; right: -7px; bottom: -20px; width: 104px; height: 104px; color: rgba(255,255,255,.045); stroke-width: 1; transform: rotate(-8deg); }
+  .vendor-shell-main h1 { display: none; }
+}
+</style>
+
+<style>
+@media (max-width: 1023px) {
+  /* Slotted page titles are replaced by the mobile hero in the layout. */
+  .vendor-shell-main h1 { display: none !important; }
+}
 </style>
