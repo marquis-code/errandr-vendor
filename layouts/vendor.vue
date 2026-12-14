@@ -113,32 +113,7 @@
       </div>
     </aside>
 
-    <!-- Mobile app bar -->
-    <header class="vendor-appbar lg:hidden">
-      <div class="vendor-appbar-inner">
-        <div class="vendor-appbar-store">
-          <div class="vendor-appbar-logo">
-            <video v-if="profile?.logo && profile.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="profile.logo" autoplay loop muted playsinline />
-            <img v-else-if="profile?.logo" :src="profile.logo" alt="" />
-            <span v-else>{{ profile?.storeName?.charAt(0) || 'E' }}</span>
-          </div>
-          <div class="vendor-appbar-copy">
-            <small>VENDOR CONSOLE</small>
-            <b>{{ profile?.storeName || 'Merchant' }}</b>
-          </div>
-        </div>
-        <div class="vendor-appbar-actions">
-          <button type="button" class="vendor-appbar-status" :class="{ on: profile?.isOnline }" :disabled="isToggling" @click="handleToggleOnline">
-            <i /> {{ profile?.isOnline ? 'Open' : 'Closed' }}
-          </button>
-          <NuxtLink to="/dashboard/chats" class="vendor-appbar-bell" aria-label="Messages">
-            <Bell class="h-[18px] w-[18px]" />
-            <span v-if="unreadChatCount">{{ unreadChatCount > 9 ? '9+' : unreadChatCount }}</span>
-          </NuxtLink>
-          <button type="button" class="vendor-appbar-menu" aria-label="Open menu" @click="showMobileMenu = true"><Menu class="h-[19px] w-[19px]" /></button>
-        </div>
-      </div>
-    </header>
+
 
     <!-- Full-screen merchant menu -->
     <Transition name="v-mega">
@@ -196,18 +171,22 @@
     <!-- Main Content Area -->
     <main class="vendor-shell-main w-full overflow-x-hidden" :class="isSidebarMinimized ? 'lg:pl-20' : 'lg:pl-60'">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
-        <section v-if="!isFullScreenRoute" class="vendor-page-hero">
+        <section v-if="!isFullScreenRoute" class="vendor-page-hero" :class="`tone-${heroInfo.tone}`">
           <div class="vendor-hero-glow" aria-hidden="true" />
           <div class="vendor-hero-dots" aria-hidden="true" />
           <div class="vendor-hero-top">
             <span class="vendor-hero-icon"><component :is="heroInfo.icon" class="h-5 w-5" /></span>
             <span>MERCHANT WORKSPACE <i /> {{ heroDate }}</span>
+            <NuxtLink to="/dashboard/notifications" class="vendor-hero-bell" aria-label="Notifications">
+              <Bell class="h-4 w-4" />
+              <b v-if="unreadChatCount">{{ unreadChatCount > 9 ? '9+' : unreadChatCount }}</b>
+            </NuxtLink>
           </div>
           <h2>{{ heroInfo.title }}</h2>
           <p>{{ heroInfo.copy }}</p>
           <div class="vendor-hero-chips">
             <span><MapPin class="h-3.5 w-3.5" /> {{ vendorCampusName }}</span>
-            <span :class="{ on: profile?.isOnline }"><i /> Store {{ profile?.isOnline ? 'open' : 'closed' }}</span>
+            <button type="button" :class="{ on: profile?.isOnline }" :disabled="isToggling" @click="handleToggleOnline"><i /> Store {{ profile?.isOnline ? 'open' : 'closed' }}</button>
           </div>
           <component :is="heroInfo.icon" class="vendor-hero-watermark" aria-hidden="true" />
         </section>
@@ -409,7 +388,7 @@ const heroInfo = computed(() => {
     { prefix: '/dashboard/inventory', title: 'Inventory', copy: 'Control stock, availability and the products students see right now.', icon: Package },
     { prefix: '/dashboard/pharmacy', title: 'Pharmacy', copy: 'Review prescriptions and keep pharmacy orders compliant and ready.', icon: Package },
     { prefix: '/dashboard/insights', title: 'Insights', copy: 'See what sold, what is moving and where your next opportunity is.', icon: BarChart3 },
-    { prefix: '/dashboard/pre-orders', title: 'Advance Orders', copy: 'Plan ahead for scheduled and recurring customer orders.', icon: Clock },
+    { prefix: '/dashboard/pre-orders', title: 'Pre-Order Hub', copy: 'Plan ahead for scheduled and recurring customer orders.', icon: Clock },
     { prefix: '/dashboard/categories', title: 'Store Categories', copy: 'Keep your catalogue organised so students find what they need faster.', icon: ClipboardList },
     { prefix: '/dashboard/promotions', title: 'Promotions', copy: 'Create offers that turn campus attention into repeat orders.', icon: Megaphone },
     { prefix: '/dashboard/chats', title: 'Chats', copy: 'Stay close to customers and answer questions in real time.', icon: MessageSquare },
@@ -423,7 +402,30 @@ const heroInfo = computed(() => {
     { prefix: '/dashboard/reschedule-requests', title: 'Reschedule Requests', copy: 'Handle booking changes without losing the customer relationship.', icon: Clock },
     { prefix: '/dashboard', title: 'Dashboard', copy: 'Your store at a glance — orders, revenue, ratings and what needs attention.', icon: LayoutDashboard },
   ]
-  return entries.find((entry) => path.startsWith(entry.prefix)) || { title: 'Dashboard', copy: 'Your store at a glance — orders, revenue, ratings and what needs attention.', icon: LayoutDashboard }
+  const found = entries.find((entry) => path.startsWith(entry.prefix)) || { title: 'Dashboard', copy: 'Your store at a glance — orders, revenue, ratings and what needs attention.', icon: LayoutDashboard }
+  const tones: Record<string, string> = {
+    Dashboard: 'dark',
+    'Active Orders': 'orange',
+    'Appointments': 'orange',
+    'Inventory': 'mint',
+    'Pharmacy': 'mint',
+    'Services': 'mint',
+    'Team': 'blue',
+    'Insights': 'blue',
+    'Forecasts': 'blue',
+    'Wallet': 'green',
+    'Merchant Settings': 'cream',
+    'Store Categories': 'cream',
+    'Promotions': 'coral',
+    'Advance Orders': 'coral',
+    'Content Planner': 'coral',
+    'Notifications': 'dark',
+    'Storefront Designer': 'dark',
+    'Waitlist': 'cream',
+    'Exam Mode': 'green',
+    'Reschedule Requests': 'orange',
+  }
+  return { ...found, tone: tones[found.title] || 'dark' }
 })
 
 const heroDate = computed(() => new Date().toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' }))
@@ -626,5 +628,30 @@ watch(() => route.path, () => showMobileMenu.value = false)
 @media (max-width: 1023px) {
   /* Slotted page titles are replaced by the mobile hero in the layout. */
   .vendor-shell-main h1 { display: none !important; }
+}
+
+
+/* ===== Per-page mobile hero treatments ===== */
+@media (max-width: 1023px) {
+  .vendor-shell-main { padding-top: calc(14px + env(safe-area-inset-top)); }
+  .vendor-page-hero { --hero-bg: #15100c; --hero-fg: #fff; --hero-muted: #b6a89b; --hero-accent: #f26a2e; --hero-chip-bg: rgba(255,255,255,.06); --hero-chip-border: rgba(255,255,255,.16); --hero-chip-fg: #d8ccc0; --hero-glow: rgba(242,106,46,.3); --hero-dots: rgba(255,255,255,.5); --hero-watermark: rgba(255,255,255,.045); --hero-icon-bg: rgba(242,106,46,.14); --hero-icon-border: rgba(242,106,46,.35); --hero-icon-fg: #f26a2e; background: var(--hero-bg) !important; color: var(--hero-fg) !important; }
+  .vendor-page-hero.tone-orange { --hero-bg: #f26a2e; --hero-fg: #17110c; --hero-muted: rgba(23,17,12,.68); --hero-accent: #17110c; --hero-chip-bg: rgba(23,17,12,.07); --hero-chip-border: rgba(23,17,12,.2); --hero-chip-fg: #17110c; --hero-glow: rgba(255,255,255,.2); --hero-dots: rgba(23,17,12,.16); --hero-watermark: rgba(23,17,12,.07); --hero-icon-bg: rgba(23,17,12,.1); --hero-icon-border: rgba(23,17,12,.18); --hero-icon-fg: #17110c; }
+  .vendor-page-hero.tone-mint { --hero-bg: #e9faec; --hero-fg: #17452a; --hero-muted: #5e7d6a; --hero-accent: #247a43; --hero-chip-bg: rgba(36,122,67,.07); --hero-chip-border: rgba(36,122,67,.2); --hero-chip-fg: #28623e; --hero-glow: rgba(53,187,105,.25); --hero-dots: rgba(36,122,67,.15); --hero-watermark: rgba(36,122,67,.08); --hero-icon-bg: #fff; --hero-icon-border: #cfe8d7; --hero-icon-fg: #2f8a4c; }
+  .vendor-page-hero.tone-blue { --hero-bg: #eaf2ff; --hero-fg: #1d3558; --hero-muted: #647994; --hero-accent: #356fa7; --hero-chip-bg: rgba(53,111,167,.07); --hero-chip-border: rgba(53,111,167,.2); --hero-chip-fg: #315a86; --hero-glow: rgba(94,145,217,.28); --hero-dots: rgba(53,111,167,.15); --hero-watermark: rgba(53,111,167,.08); --hero-icon-bg: #fff; --hero-icon-border: #c9dcf5; --hero-icon-fg: #356fa7; }
+  .vendor-page-hero.tone-cream { --hero-bg: #fff4e8; --hero-fg: #3e2415; --hero-muted: #876b58; --hero-accent: #c25622; --hero-chip-bg: rgba(194,86,34,.06); --hero-chip-border: rgba(194,86,34,.18); --hero-chip-fg: #a04a21; --hero-glow: rgba(242,106,46,.2); --hero-dots: rgba(150,90,45,.14); --hero-watermark: rgba(150,90,45,.08); --hero-icon-bg: #fff; --hero-icon-border: #f0d6c4; --hero-icon-fg: #d85a19; }
+  .vendor-page-hero.tone-green { --hero-bg: #173d2c; --hero-fg: #fff; --hero-muted: #a9c9b9; --hero-accent: #f26a2e; --hero-chip-bg: rgba(255,255,255,.07); --hero-chip-border: rgba(255,255,255,.16); --hero-chip-fg: #d6e7dd; --hero-glow: rgba(53,187,105,.25); --hero-dots: rgba(255,255,255,.14); --hero-watermark: rgba(255,255,255,.05); --hero-icon-bg: rgba(53,187,105,.16); --hero-icon-border: rgba(53,187,105,.3); --hero-icon-fg: #62d88a; }
+  .vendor-page-hero.tone-coral { --hero-bg: #ffe8df; --hero-fg: #4b2013; --hero-muted: #8a5a48; --hero-accent: #d8561f; --hero-chip-bg: rgba(216,86,31,.06); --hero-chip-border: rgba(216,86,31,.2); --hero-chip-fg: #b34a20; --hero-glow: rgba(242,106,46,.22); --hero-dots: rgba(160,80,50,.14); --hero-watermark: rgba(160,80,50,.08); --hero-icon-bg: #fff; --hero-icon-border: #f2cfc1; --hero-icon-fg: #d8561f; }
+  .vendor-hero-glow { background: var(--hero-glow); }
+  .vendor-hero-dots { background-image: radial-gradient(var(--hero-dots) .7px, transparent .7px); }
+  .vendor-hero-top, .vendor-hero-top > span:last-of-type { color: var(--hero-muted); }
+  .vendor-hero-top i { background: var(--hero-accent); }
+  .vendor-hero-icon { border-color: var(--hero-icon-border); background: var(--hero-icon-bg); color: var(--hero-icon-fg); }
+  .vendor-page-hero h2 { color: var(--hero-fg); }
+  .vendor-page-hero > p { color: var(--hero-muted); }
+  .vendor-hero-chips span, .vendor-hero-chips button { border-color: var(--hero-chip-border) !important; background: var(--hero-chip-bg) !important; color: var(--hero-chip-fg) !important; }
+  .vendor-hero-chips button { cursor: pointer; font: inherit; }
+  .vendor-hero-watermark { color: var(--hero-watermark); }
+  .vendor-hero-bell { display: grid; place-items: center; position: relative; width: 31px; height: 31px; margin-left: auto; border: 1px solid var(--hero-chip-border); border-radius: 999px; background: var(--hero-chip-bg); color: var(--hero-fg); }
+  .vendor-hero-bell b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 14px; height: 14px; border-radius: 999px; background: #f26a2e; color: #17110c; font-size: 6px; font-weight: 900; }
 }
 </style>
