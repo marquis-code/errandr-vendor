@@ -236,7 +236,7 @@
       </div>
     </Transition>
     <CorePushNotificationPrompt />
-    <CoreWhatsAppWidget />
+    <CoreWhatsAppWidget class="vendor-whatsapp" />
   </div>
 </template>
 
@@ -654,4 +654,63 @@ watch(() => route.path, () => showMobileMenu.value = false)
   .vendor-hero-bell { display: grid; place-items: center; position: relative; width: 31px; height: 31px; margin-left: auto; border: 1px solid var(--hero-chip-border); border-radius: 999px; background: var(--hero-chip-bg); color: var(--hero-fg); }
   .vendor-hero-bell b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 14px; height: 14px; border-radius: 999px; background: #f26a2e; color: #17110c; font-size: 6px; font-weight: 900; }
 }
+
+
+/* ===== White merchant command sheet ===== */
+.v-mega { background: #fffdf9; color: #17110c; border-radius: 24px 24px 0 0; }
+.v-mega-glow { background: #f26a2e; opacity: .1; }
+.v-mega-top { padding-bottom: 4px; }
+.v-mega-brand b { color: #8b7d70; }
+.v-mega-close { border-color: #e4d9cc; background: #fff; color: #17110c; }
+.v-mega-identity { margin-top: 17px; border: 1px solid #eadfd2; border-radius: 16px; background: #fff; padding: 13px; box-shadow: 0 10px 25px rgba(70,45,20,.06); }
+.v-mega-avatar { box-shadow: 0 8px 18px rgba(242,106,46,.24); }
+.v-mega-identity small { color: #b34c20; }
+.v-mega-identity h2 { color: #17110c; }
+.v-mega-identity p { color: #8c7f72; }
+.v-mega-meta > span { color: #655b51; }
+.v-mega-meta button { border-color: #e3d8ca; background: #fff; color: #5d5146; }
+.v-mega-label { color: #9a8c7e; }
+.v-mega-card { border-color: #e8ddd0; background: #fff; color: #17110c; box-shadow: 0 5px 14px rgba(60,38,18,.04); }
+.v-mega-card.on { border-color: #f26a2e; background: #fff4ea; }
+.v-mega-icon { background: #fff1e5; color: #d95b20; }
+.v-mega-card.on .v-mega-icon { background: #f26a2e; color: #fff; }
+.v-mega-arrow { color: #b3a698; }
+.v-mega-list { border-color: #e8ddd0; background: #fff; box-shadow: 0 5px 14px rgba(60,38,18,.04); }
+.v-mega-row { border-bottom-color: #f0e7dc; color: #493f36; }
+.v-mega-row.on { color: #d95b20; }
+.v-mega-row-arrow { color: #b6a99b; }
+.v-mega-footer { border-top-color: #e8ddd0; color: #8d8073; }
+.v-mega-footer button { background: #fff1e8; color: #c55324; }
+.v-mega-scroll { padding-bottom: 30px; }
+
+/* Keep support above the tab bar on phones instead of covering Home. */
+@media (max-width: 1023px) {
+  .vendor-whatsapp { bottom: calc(84px + env(safe-area-inset-bottom)) !important; left: 14px !important; z-index: 54 !important; }
+}
+</style>
+
+<style scoped>
+/* White mobile command sheet. Kept scoped so these rules win over the dark base. */
+.v-mega { background: #fffdf9 !important; color: #17110c !important; }
+.v-mega-glow { opacity: .12; }
+.v-mega-brand b { color: #8b7d70 !important; }
+.v-mega-close { border-color: #e4d9cc !important; background: #fff !important; color: #17110c !important; }
+.v-mega-identity { border: 1px solid #eadfd2; border-radius: 16px; background: #fff; padding: 13px; box-shadow: 0 10px 25px rgba(70,45,20,.06); }
+.v-mega-identity small { color: #b34c20; }
+.v-mega-identity h2 { color: #17110c; }
+.v-mega-identity p { color: #8c7f72; }
+.v-mega-meta > span { color: #655b51; }
+.v-mega-meta button { border-color: #e3d8ca; background: #fff; color: #5d5146; }
+.v-mega-label { color: #9a8c7e; }
+.v-mega-card { border-color: #e8ddd0; background: #fff; color: #17110c; box-shadow: 0 5px 14px rgba(60,38,18,.04); }
+.v-mega-card.on { border-color: #f26a2e; background: #fff4ea; }
+.v-mega-icon { background: #fff1e5; color: #d95b20; }
+.v-mega-card.on .v-mega-icon { background: #f26a2e; color: #fff; }
+.v-mega-arrow { color: #b3a698; }
+.v-mega-list { border-color: #e8ddd0; background: #fff; box-shadow: 0 5px 14px rgba(60,38,18,.04); }
+.v-mega-row { border-bottom-color: #f0e7dc; color: #493f36; }
+.v-mega-row.on { color: #d95b20; }
+.v-mega-row-arrow { color: #b6a99b; }
+.v-mega-footer { border-top-color: #e8ddd0; color: #8d8073; }
+.v-mega-footer button { background: #fff1e8; color: #c55324; }
 </style>
