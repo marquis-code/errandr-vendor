@@ -113,44 +113,30 @@
       </div>
     </aside>
 
-    <!-- Mobile Header -->
-    <header class="lg:hidden bg-white border-b border-gray-100 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2 overflow-hidden">
-        <div class="w-8 h-8 rounded-lg overflow-hidden shrink-0">
-          <video v-if="profile?.logo && profile.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="profile.logo" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
-          <img v-else-if="profile?.logo" :src="profile.logo" class="w-full h-full object-cover" />
-          <div v-else class="w-full h-full bg-parentPrimary text-white flex items-center justify-center font-bold text-sm uppercase">{{ profile?.storeName ? profile.storeName.charAt(0) : 'E' }}</div>
+    <!-- Mobile app bar -->
+    <header class="vendor-appbar lg:hidden">
+      <div class="vendor-appbar-inner">
+        <div class="vendor-appbar-store">
+          <div class="vendor-appbar-logo">
+            <video v-if="profile?.logo && profile.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="profile.logo" autoplay loop muted playsinline />
+            <img v-else-if="profile?.logo" :src="profile.logo" alt="" />
+            <span v-else>{{ profile?.storeName?.charAt(0) || 'E' }}</span>
+          </div>
+          <div class="vendor-appbar-copy">
+            <small>VENDOR CONSOLE</small>
+            <b>{{ profile?.storeName || 'Merchant' }}</b>
+          </div>
         </div>
-        <span class="font-semibold text-sm text-gray-900 truncate">{{ profile?.storeName || 'Merchant' }}</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <!-- Store Status Toggle -->
-        <button 
-          @click="handleToggleOnline" :disabled="isToggling"
-          class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-200"
-          :class="profile?.isOnline ? 'bg-green-500' : 'bg-gray-200'"
-        >
-          <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200" :class="profile?.isOnline ? 'translate-x-4' : 'translate-x-0'" />
-        </button>
-        <NuxtLink
-          to="/dashboard/chats"
-          class="relative w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-parentPrimary hover:bg-gray-50 transition-colors"
-          :aria-label="unreadChatCount > 0 ? `${unreadChatCount} unread messages` : 'Messages'"
-          title="Messages"
-        >
-          <Bell class="w-5 h-5" />
-          <!-- A dot, not a toast: messages wait quietly until opened. -->
-          <span
-            v-if="unreadChatCount > 0"
-            class="absolute right-1.5 top-1.5 flex items-center justify-center rounded-full bg-[#FF5C1A] text-[9px] font-black text-white ring-2 ring-white"
-            :class="unreadChatCount > 9 ? 'h-4 min-w-4 px-1' : 'h-2.5 w-2.5'"
-          >
-            <span v-if="unreadChatCount > 9">{{ unreadChatCount > 99 ? '99+' : unreadChatCount }}</span>
-          </span>
-        </NuxtLink>
-        <button @click="showMobileMenu = !showMobileMenu" class="w-9 h-9 flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-50 transition-colors">
-          <Menu class="w-5 h-5" />
-        </button>
+        <div class="vendor-appbar-actions">
+          <button type="button" class="vendor-appbar-status" :class="{ on: profile?.isOnline }" :disabled="isToggling" @click="handleToggleOnline">
+            <i /> {{ profile?.isOnline ? 'Open' : 'Closed' }}
+          </button>
+          <NuxtLink to="/dashboard/chats" class="vendor-appbar-bell" aria-label="Messages">
+            <Bell class="h-[18px] w-[18px]" />
+            <span v-if="unreadChatCount">{{ unreadChatCount > 9 ? '9+' : unreadChatCount }}</span>
+          </NuxtLink>
+          <button type="button" class="vendor-appbar-menu" aria-label="Open menu" @click="showMobileMenu = true"><Menu class="h-[19px] w-[19px]" /></button>
+        </div>
       </div>
     </header>
 
@@ -191,15 +177,13 @@
           </div>
 
           <p class="v-mega-label">GROW & CONFIGURE</p>
-          <div class="v-mega-grid">
-            <NuxtLink v-for="(item, index) in navItems.more" :key="item.path" :to="item.path" class="v-mega-card" :class="{ on: isActive(item.path) }" :style="{ animationDelay: `${80 + index * 25}ms` }" @click="showMobileMenu = false">
+          <div class="v-mega-list">
+            <NuxtLink v-for="(item, index) in navItems.more" :key="item.path" :to="item.path" class="v-mega-row" :class="{ on: isActive(item.path) }" :style="{ animationDelay: `${80 + index * 25}ms` }" @click="showMobileMenu = false">
               <span class="v-mega-icon"><component :is="item.icon" /></span>
               <b>{{ item.label }}</b>
-              <ChevronRight class="v-mega-arrow" />
+              <ChevronRight class="v-mega-row-arrow" />
             </NuxtLink>
           </div>
-
-          <NuxtLink to="/dashboard/settings" class="v-mega-settings" @click="showMobileMenu = false"><Settings class="h-4 w-4" /> Store settings <ChevronRight class="h-4 w-4" /></NuxtLink>
         </div>
 
         <footer class="v-mega-footer">
@@ -532,4 +516,38 @@ watch(() => route.path, () => showMobileMenu.value = false)
   .vendor-shell-main textarea { font-size: 16px; }
   .vendor-shell-main .fixed.inset-0 { max-width: 100vw; }
 }
+
+
+/* ===== Mobile app bar and refined command sheet ===== */
+.vendor-appbar { position: sticky; top: 0; z-index: 45; padding-top: max(8px, env(safe-area-inset-top)); background: #14110e; border-bottom: 1px solid rgba(255,255,255,.08); border-radius: 0 0 18px 18px; box-shadow: 0 8px 22px rgba(20,17,14,.16); }
+.vendor-appbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px 10px; }
+.vendor-appbar-store { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.vendor-appbar-logo { display: grid; place-items: center; flex: none; width: 35px; height: 35px; overflow: hidden; border-radius: 10px; background: #f26a2e; color: #15100c; font-size: 13px; font-weight: 900; }
+.vendor-appbar-logo img, .vendor-appbar-logo video { width: 100%; height: 100%; object-fit: cover; }
+.vendor-appbar-copy { min-width: 0; }
+.vendor-appbar-copy small { display: block; color: #f26a2e; font-size: 5.5px; font-weight: 900; letter-spacing: .14em; }
+.vendor-appbar-copy b { display: block; margin-top: 1px; overflow: hidden; color: #fff; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.vendor-appbar-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.vendor-appbar-status { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: rgba(255,255,255,.06); padding: 6px 8px; color: #c4b6a8; font: inherit; font-size: 7px; font-weight: 800; }
+.vendor-appbar-status i { width: 6px; height: 6px; border-radius: 999px; background: #d26355; }
+.vendor-appbar-status.on i { background: #35d06a; box-shadow: 0 0 0 3px rgba(53,208,106,.12); }
+.vendor-appbar-bell, .vendor-appbar-menu { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; }
+.vendor-appbar-bell { border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; }
+.vendor-appbar-bell span { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 14px; height: 14px; border-radius: 999px; background: #f26a2e; color: #15100c; font-size: 6px; font-weight: 900; }
+.vendor-appbar-menu { border: 0; background: #f26a2e; color: #15100c; }
+.v-mega-scroll { padding-bottom: 25px; }
+.v-mega-identity { border: 1px solid rgba(255,255,255,.12); border-radius: 14px; background: rgba(255,255,255,.035); padding: 12px; }
+.v-mega-label { margin-top: 19px; }
+.v-mega-grid { gap: 8px; }
+.v-mega-card { min-height: 86px; padding: 11px; }
+.v-mega-card b { font-size: 11px; }
+.v-mega-list { display: grid; gap: 1px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.02); }
+.v-mega-row { display: flex; align-items: center; gap: 9px; padding: 11px 11px; border-bottom: 1px solid rgba(255,255,255,.08); color: #e4d9ce; font-size: 10px; font-weight: 700; text-decoration: none; animation: vMegaIn .35s cubic-bezier(.16,1,.3,1) both; }
+.v-mega-row:last-child { border-bottom: 0; }
+.v-mega-row.on { color: #f26a2e; }
+.v-mega-row .v-mega-icon { width: 27px; height: 27px; flex: none; }
+.v-mega-row-arrow { width: 14px; margin-left: auto; color: #655b51; }
+.v-mega-row.on .v-mega-row-arrow { color: #f26a2e; }
+.v-mega-footer { margin-top: 15px; }
+@media (max-width: 1023px) { .vendor-shell-main { padding-top: 10px; } }
 </style>
