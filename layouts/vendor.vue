@@ -210,11 +210,23 @@
     </Transition>
 
     <!-- Main Content Area -->
-    <main class="w-full overflow-x-hidden" :class="isSidebarMinimized ? 'lg:pl-20' : 'lg:pl-60'">
+    <main class="vendor-shell-main w-full overflow-x-hidden" :class="isSidebarMinimized ? 'lg:pl-20' : 'lg:pl-60'">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
         <slot />
       </div>
     </main>
+
+    <!-- Mobile bottom navigation -->
+    <nav v-if="!isFullScreenRoute" class="vendor-bottom-tabs lg:hidden" aria-label="Main navigation">
+      <NuxtLink v-for="tab in vendorTabs" :key="tab.path" :to="tab.path" class="vendor-tab" :class="{ on: isActive(tab.path) }">
+        <component :is="tab.icon" class="h-[21px] w-[21px]" />
+        <span>{{ tab.label }}</span>
+      </NuxtLink>
+      <button type="button" class="vendor-tab" :class="{ on: showMobileMenu || !hasActiveTab }" @click="showMobileMenu = true">
+        <Menu class="h-[21px] w-[21px]" />
+        <span>More</span>
+      </button>
+    </nav>
 
     <!-- Logout Modal -->
     <Transition
@@ -266,6 +278,7 @@ import {
   Bell,
   Megaphone,
   Clock,
+  Calendar,
   Menu,
   MessageSquare,
   ChevronLeft,
@@ -365,6 +378,24 @@ const navItems = computed(() => {
   return { main: items, more };
 })
 
+const isFullScreenRoute = computed(() => route.path.startsWith('/dashboard/chats'))
+
+const vendorTabs = computed(() => {
+  const serviceOnly = profile.value?.businessType === 'service_provider'
+  return [
+    { path: '/dashboard', label: 'Home', icon: LayoutDashboard },
+    serviceOnly
+      ? { path: '/dashboard/appointments', label: 'Bookings', icon: Calendar }
+      : { path: '/dashboard/orders', label: 'Orders', icon: ClipboardList },
+    serviceOnly
+      ? { path: '/dashboard/services', label: 'Services', icon: Store }
+      : { path: '/dashboard/inventory', label: 'Inventory', icon: Package },
+    { path: '/dashboard/wallet', label: 'Wallet', icon: Wallet },
+  ]
+})
+
+const hasActiveTab = computed(() => vendorTabs.value.some((tab) => isActive(tab.path)))
+
 const userDisplayName = computed(() => {
   if (!user.value) return 'Vendor'
   return `${user.value.firstName || ''} ${user.value.lastName || ''}`.trim() || user.value.email || 'Vendor'
@@ -451,4 +482,54 @@ watch(() => route.path, () => showMobileMenu.value = false)
 @keyframes vMegaIn { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: none; } }
 .v-mega-enter-active, .v-mega-leave-active { transition: opacity .22s ease; }
 .v-mega-enter-from, .v-mega-leave-to { opacity: 0; }
+
+
+/* ===== Mobile-first vendor app shell ===== */
+.vendor-bottom-tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid #ece6dd;
+  background: rgba(255,255,255,.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 -8px 25px rgba(40,25,12,.06);
+}
+.vendor-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  padding: 6px 2px;
+  color: #94908a;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.vendor-tab svg { width: 21px; height: 21px; }
+.vendor-tab.on { color: #f26a2e; }
+.vendor-tab.on svg { stroke-width: 2.4; }
+.vendor-tab:active { background: #fff3eb; }
+
+@media (max-width: 1023px) {
+  .vendor-shell-main { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .vendor-shell-main > div { padding-left: 14px; padding-right: 14px; }
+  .vendor-shell-main h1 { letter-spacing: -.04em; }
+  .vendor-shell-main header { gap: 10px !important; }
+  .vendor-shell-main header > div { min-width: 0; }
+  .vendor-shell-main .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+  .vendor-shell-main table { min-width: 620px; }
+  .vendor-shell-main input:not([type="checkbox"]):not([type="radio"]),
+  .vendor-shell-main select,
+  .vendor-shell-main textarea { font-size: 16px; }
+  .vendor-shell-main .fixed.inset-0 { max-width: 100vw; }
+}
 </style>
