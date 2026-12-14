@@ -721,7 +721,7 @@ watch(() => route.path, () => showMobileMenu.value = false)
   .vendor-page-hero h2 { font-weight: 900; }
   .vendor-hero-top { font-size: 7px; font-weight: 900; }
   .vendor-hero-chips span, .vendor-hero-chips button { font-size: 8px; font-weight: 800; }
-  .vendor-shell-main h2, .vendor-shell-main h3, .vendor-shell-main h4 { font-weight: 900 !important; color: #17110c; }
+  .vendor-shell-main h2, .vendor-shell-main h3, .vendor-shell-main h4 { font-weight: 900 !important; }
   .vendor-shell-main .text-gray-400 { color: #716559 !important; font-weight: 600; }
   .vendor-shell-main .text-gray-500 { color: #5b5147 !important; font-weight: 600; }
 }
