@@ -179,7 +179,7 @@ onMounted(() => {
 .vendor-category-media img { width: 100%; height: 100%; object-fit: cover; }
 .vendor-category-main { min-width: 0; flex: 1; }
 .vendor-category-main h3 { margin: 0; color: #17110c; font-size: 12px; font-weight: 900; letter-spacing: -.02em; }
-.vendor-category-main p { margin: 2px 0 5px; overflow: hidden; color: #9a8d80; font-size: 8px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.vendor-category-main p { margin: 2px 0 5px; overflow: hidden; color: #776a5d; font-size: 9px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .vendor-category-main span { border-radius: 999px; padding: 3px 7px; font-size: 6.5px; font-weight: 800; }
 .vendor-category-main .is-on { background: #e9faec; color: #247a43; }
 .vendor-category-main .is-off { background: #fff0ed; color: #c7544a; }

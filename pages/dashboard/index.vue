@@ -403,7 +403,7 @@ onMounted(fetchDashboardData);
 .dash-mobile-icon { display: grid; place-items: center; flex: none; width: 35px; height: 35px; border-radius: 10px; background: #fff4ea; font-size: 15px; }
 .dash-mobile-main { min-width: 0; flex: 1; }
 .dash-mobile-main b { display: block; overflow: hidden; font-size: 10.5px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
-.dash-mobile-main small { display: block; margin-top: 2px; overflow: hidden; color: #9b8e80; font-size: 7.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dash-mobile-main small { display: block; margin-top: 2px; overflow: hidden; color: #786b5e; font-size: 8.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .dash-mobile-badge { flex: none; border-radius: 6px; padding: 4px 5px; font-size: 6.5px; font-weight: 800; }
 .dash-mobile-amount { flex: none; font-size: 9px; font-weight: 900; }
 .dash-mobile-row > svg { flex: none; color: #b6a99c; width: 13px; height: 13px; }

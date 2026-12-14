@@ -534,11 +534,11 @@ onMounted(() => {
 .vendor-product-media { overflow: hidden; border-radius: 11px; background: #f6f0e8; aspect-ratio: 1; }
 .vendor-product-media img { width: 100%; height: 100%; object-fit: cover; }
 .vendor-product-info { min-width: 0; padding: 2px 1px; }
-.vendor-product-cat { margin: 0 0 3px; color: #a49586; font-size: 6.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
-.vendor-product-info h3 { margin: 0; color: #1c1611; font-size: 14px; line-height: 1.15; font-weight: 900; letter-spacing: -.025em; }
+.vendor-product-cat { margin: 0 0 3px; color: #786b5e; font-size: 7.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.vendor-product-info h3 { margin: 0; color: #1c1611; font-size: 15px; line-height: 1.15; font-weight: 900; letter-spacing: -.025em; }
 .vendor-product-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; }
 .vendor-product-meta b { font-size: 12px; font-weight: 900; }
-.vendor-product-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; }
+.vendor-product-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 800; }
 .vendor-product-meta span i { width: 5px; height: 5px; border-radius: 999px; }
 .vendor-product-status { margin-top: 7px; border: 0; border-radius: 999px; padding: 4px 7px; font: inherit; font-size: 7px; font-weight: 800; }
 .vendor-product-status.is-on { background: #e9faec; color: #247a43; }

@@ -18,7 +18,7 @@
  </header>
 
  <!-- Horizontal Navigation Tabs -->
- <div class="flex gap-1.5 bg-gray-50 rounded-xl p-1 mb-8 w-fit overflow-x-auto no-scrollbar sticky top-0 z-30">
+ <div class="settings-tabs flex gap-1.5 bg-gray-50 rounded-xl p-1 mb-8 w-fit overflow-x-auto no-scrollbar sticky top-0 z-30">
  <button 
  @click="activeTab = 'profile'" 
  class="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-[13px] font-bold border-none transition-all whitespace-nowrap"
@@ -1248,4 +1248,12 @@ onMounted(loadCampus);
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .animate-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+
+/* ===== Mobile settings tabs: all three tabs visible and full width ===== */
+@media (max-width: 1023px) {
+  .settings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; overflow: visible; gap: 4px; padding: 4px; }
+  .settings-tabs button { min-height: 52px; justify-content: center; padding: 8px 4px; white-space: normal !important; font-size: 9px; line-height: 1.15; text-align: center; }
+  .settings-tabs button svg { flex: none; width: 14px; height: 14px; }
+}
 </style>

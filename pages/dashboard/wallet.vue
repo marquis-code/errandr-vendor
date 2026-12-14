@@ -512,12 +512,12 @@ onMounted(async () => {
 .wallet-tx-icon.is-debit { background: #fff0f0; color: #c7544a; }
 .wallet-tx-main { min-width: 0; flex: 1; }
 .wallet-tx-main h4 { margin: 0; color: #1c1611; font-size: 10.5px; line-height: 1.25; font-weight: 800; }
-.wallet-tx-main p { margin: 3px 0 0; color: #a09385; font-family: ui-monospace, monospace; font-size: 7px; }
+.wallet-tx-main p { margin: 3px 0 0; color: #7c6f62; font-family: ui-monospace, monospace; font-size: 7.8px; }
 .wallet-tx-amount { flex: none; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; }
 .wallet-tx-amount.is-credit { color: #16834d; }
 .wallet-tx-amount.is-debit { color: #17110c; }
 .wallet-tx-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; border-top: 1px dashed #eee4d8; padding-top: 9px; }
-.wallet-tx-bottom > span { color: #938678; font-size: 7.5px; font-weight: 600; }
+.wallet-tx-bottom > span { color: #716558; font-size: 8px; font-weight: 600; }
 .wallet-tx-bottom button { display: inline-flex; align-items: center; gap: 3px; border: 1px solid #e4d9cc; border-radius: 7px; background: #fffdf9; padding: 5px 7px; color: #6f6357; font: inherit; font-size: 7.5px; font-weight: 800; }
 @media (max-width: 639px) {
   .wallet-ledger-head { align-items: stretch; gap: 13px; }

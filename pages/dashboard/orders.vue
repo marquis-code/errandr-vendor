@@ -710,11 +710,11 @@ onMounted(async () => {
 .vendor-order-emoji { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: #fff5ed; font-size: 17px; }
 .vendor-order-top > div { min-width: 0; }
 .vendor-order-top b { display: block; font-size: 12px; font-weight: 900; letter-spacing: -.02em; }
-.vendor-order-top small { display: block; margin-top: 2px; color: #988b7e; font-size: 8px; font-weight: 600; }
+.vendor-order-top small { display: block; margin-top: 2px; color: #786b5e; font-size: 8.5px; font-weight: 600; }
 .vendor-order-status { margin-left: auto; flex: none; border-radius: 7px; padding: 5px 8px; font-size: 8px; font-weight: 800; }
 .vendor-order-body { display: grid; grid-template-columns: 1.3fr .7fr .9fr; gap: 8px; margin-top: 13px; border-top: 1px dashed #ece3d8; padding-top: 11px; }
-.vendor-order-body small { display: block; color: #a09385; font-size: 6.5px; font-weight: 900; letter-spacing: .08em; }
-.vendor-order-body b { display: block; margin-top: 3px; overflow: hidden; font-size: 9px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.vendor-order-body small { display: block; color: #786b5e; font-size: 7.5px; font-weight: 900; letter-spacing: .08em; }
+.vendor-order-body b { display: block; margin-top: 3px; overflow: hidden; font-size: 9.5px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .vendor-order-chevron { position: absolute; right: 11px; bottom: 11px; color: #b9ac9e; }
 @media (min-width: 1024px) { .vendor-order-cards { display: none; } }
 </style>
