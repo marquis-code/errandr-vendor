@@ -154,76 +154,59 @@
       </div>
     </header>
 
-    <!-- Mobile Overlay -->
-    <Transition name="overlay">
-      <div v-if="showMobileMenu" class="lg:hidden fixed inset-0 bg-black/30 z-40 backdrop-blur-sm" @click="showMobileMenu = false" />
-    </Transition>
+    <!-- Full-screen merchant menu -->
+    <Transition name="v-mega">
+      <div v-if="showMobileMenu" class="v-mega">
+        <div class="v-mega-glow" aria-hidden="true" />
+        <header class="v-mega-top">
+          <span class="v-mega-brand">
+            <span class="v-mega-logo">
+              <video v-if="profile?.logo && profile.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="profile.logo" autoplay loop muted playsinline />
+              <img v-else-if="profile?.logo" :src="profile.logo" alt="" />
+              <span v-else>{{ profile?.storeName?.charAt(0) || 'E' }}</span>
+            </span>
+            <b>MERCHANT CONSOLE</b>
+          </span>
+          <button type="button" class="v-mega-close" aria-label="Close menu" @click="showMobileMenu = false"><X class="h-5 w-5" /></button>
+        </header>
 
-    <!-- Mobile Sidebar (LEFT side) -->
-    <Transition name="slide">
-      <aside v-if="showMobileMenu" class="lg:hidden w-72 h-[100dvh] bg-white fixed inset-y-0 left-0 top-0 bottom-0 z-50 flex flex-col overflow-hidden border-r border-gray-100">
-        <!-- Header -->
-        <div class="px-4 py-3 flex items-center justify-between border-b border-gray-100">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-md overflow-hidden shrink-0">
-              <video v-if="profile?.logo && profile.logo.match(/\.(mp4|webm|ogg|mov)$/i)" :src="profile.logo" class="w-full h-full object-cover" autoplay loop muted playsinline></video>
-              <img v-else-if="profile?.logo" :src="profile.logo" class="w-full h-full object-cover" />
-              <div v-else class="w-full h-full bg-parentPrimary text-white flex items-center justify-center font-bold text-[10px] uppercase">{{ profile?.storeName ? profile.storeName.charAt(0) : 'E' }}</div>
-            </div>
-            <span class="text-sm font-bold text-gray-900 truncate">{{ profile?.storeName || 'Merchant' }}</span>
+        <div class="v-mega-identity">
+          <span class="v-mega-avatar">{{ userInitials }}</span>
+          <div><small>WELCOME BACK</small><h2>{{ profile?.storeName || userDisplayName }}</h2><p>{{ userDisplayName }} · {{ user?.email }}</p></div>
+        </div>
+
+        <div class="v-mega-meta">
+          <span><MapPin class="h-3.5 w-3.5" /> {{ vendorCampusName }}</span>
+          <button type="button" @click="handleToggleOnline" :disabled="isToggling"><i :class="{ on: profile?.isOnline }" /> {{ profile?.isOnline ? 'Store open' : 'Store closed' }}</button>
+        </div>
+
+        <div class="v-mega-scroll">
+          <p class="v-mega-label">MANAGE</p>
+          <div class="v-mega-grid">
+            <NuxtLink v-for="(item, index) in navItems.main" :key="item.path" :to="item.path" class="v-mega-card" :class="{ on: isActive(item.path) }" :style="{ animationDelay: `${index * 30}ms` }" @click="showMobileMenu = false">
+              <span class="v-mega-icon"><component :is="item.icon" /></span>
+              <b>{{ item.label }}</b>
+              <ChevronRight class="v-mega-arrow" />
+            </NuxtLink>
           </div>
-          <button @click="showMobileMenu = false" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"><X class="w-4 h-4" /></button>
-        </div>
 
-        <!-- User Profile -->
-        <NuxtLink to="/dashboard/settings" @click="showMobileMenu = false" class="mx-3 mt-3 p-3 rounded-lg bg-gray-50 flex items-center gap-3 hover:bg-gray-100 transition-colors group">
-          <div class="w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center font-semibold text-sm shrink-0">{{ userInitials }}</div>
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold text-gray-900 truncate leading-tight">{{ userDisplayName }}</p>
-            <p class="text-[11px] text-gray-400 truncate leading-tight mt-0.5">{{ user?.email }}</p>
+          <p class="v-mega-label">GROW & CONFIGURE</p>
+          <div class="v-mega-grid">
+            <NuxtLink v-for="(item, index) in navItems.more" :key="item.path" :to="item.path" class="v-mega-card" :class="{ on: isActive(item.path) }" :style="{ animationDelay: `${80 + index * 25}ms` }" @click="showMobileMenu = false">
+              <span class="v-mega-icon"><component :is="item.icon" /></span>
+              <b>{{ item.label }}</b>
+              <ChevronRight class="v-mega-arrow" />
+            </NuxtLink>
           </div>
-          <ChevronRight class="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 shrink-0 transition-colors" />
-        </NuxtLink>
 
-        <!-- Campus Badge in mobile menu -->
-        <div class="mx-3 mt-2 px-3 py-2 rounded-lg flex items-center gap-2 bg-orange-50/70 border border-orange-100 text-xs">
-          <MapPin class="w-3.5 h-3.5 text-[#FF5C1A] shrink-0" />
-          <span class="truncate font-semibold text-gray-800">{{ vendorCampusName }}</span>
+          <NuxtLink to="/dashboard/settings" class="v-mega-settings" @click="showMobileMenu = false"><Settings class="h-4 w-4" /> Store settings <ChevronRight class="h-4 w-4" /></NuxtLink>
         </div>
 
-        <!-- Store Status -->
-        <div class="mx-3 mt-2 px-3 py-2 rounded-lg flex items-center justify-between" :style="profile?.isOnline ? 'background: #ecfdf5' : 'background: #fef2f2'">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full" :class="profile?.isOnline ? 'bg-emerald-500' : 'bg-red-400'"></span>
-            <span class="text-sm font-medium" :class="profile?.isOnline ? 'text-emerald-700' : 'text-red-600'">Store {{ profile?.isOnline ? 'Open' : 'Closed' }}</span>
-          </div>
-          <button @click="handleToggleOnline" :disabled="isToggling" class="text-[10px] font-semibold underline" :class="profile?.isOnline ? 'text-emerald-600' : 'text-red-500'">
-            {{ profile?.isOnline ? 'Close' : 'Open' }}
-          </button>
-        </div>
-
-        <!-- Navigation -->
-        <nav class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 space-y-0.5">
-          <NuxtLink
-            v-for="item in [...navItems.main, ...navItems.more]"
-            :key="item.path"
-            :to="item.path"
-            class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all"
-            :class="isActive(item.path) ? 'bg-parentPrimary text-white' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'"
-            @click="showMobileMenu = false"
-          >
-            <component :is="item.icon" class="w-[18px] h-[18px] mr-3" />
-            {{ item.label }}
-          </NuxtLink>
-        </nav>
-
-        <!-- Logout -->
-        <div class="shrink-0 border-t border-gray-100 px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-          <button @click="handleLogoutClick" class="flex items-center w-full px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-50 rounded-lg transition-colors">
-            <LogOut class="w-[18px] h-[18px] mr-3" /> Log Out
-          </button>
-        </div>
-      </aside>
+        <footer class="v-mega-footer">
+          <span><i /> Erranders Vendor Network</span>
+          <button type="button" @click="handleLogoutClick"><LogOut class="h-4 w-4" /> Log out</button>
+        </footer>
+      </div>
     </Transition>
 
     <!-- Main Content Area -->
@@ -428,4 +411,44 @@ watch(() => route.path, () => showMobileMenu.value = false)
 .slide-leave-to {
   transform: translateX(-100%);
 }
+
+
+/* ===== Full-screen merchant menu ===== */
+.v-mega { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; overflow: hidden; background: #100d0a; color: #fff; padding: 18px 16px calc(15px + env(safe-area-inset-bottom)); }
+.v-mega-glow { position: fixed; top: -110px; right: -110px; width: 320px; height: 320px; border-radius: 999px; background: #f26a2e; opacity: .2; filter: blur(80px); pointer-events: none; }
+.v-mega-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.v-mega-brand { display: inline-flex; align-items: center; gap: 8px; }
+.v-mega-logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; overflow: hidden; background: #f26a2e; color: #15100c; font-size: 13px; font-weight: 900; }
+.v-mega-logo img, .v-mega-logo video { width: 100%; height: 100%; object-fit: cover; }
+.v-mega-brand b { color: #d8c8b9; font-size: 8px; letter-spacing: .13em; }
+.v-mega-close { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: rgba(255,255,255,.06); color: #fff; }
+.v-mega-identity { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin-top: 23px; }
+.v-mega-avatar { display: grid; place-items: center; flex: none; width: 53px; height: 53px; border-radius: 16px; background: #f26a2e; color: #15100c; font-size: 18px; font-weight: 900; }
+.v-mega-identity small { color: #f26a2e; font-size: 6.5px; font-weight: 900; letter-spacing: .14em; }
+.v-mega-identity h2 { margin: 2px 0 0; font-size: 21px; line-height: 1.05; font-weight: 900; letter-spacing: -.045em; }
+.v-mega-identity p { margin: 3px 0 0; color: #9d9083; font-size: 8px; }
+.v-mega-meta { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 15px; }
+.v-mega-meta > span { display: flex; align-items: center; gap: 4px; color: #b7a99a; font-size: 8px; font-weight: 700; }
+.v-mega-meta button { display: flex; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; background: transparent; padding: 6px 9px; color: #d6c9bd; font: inherit; font-size: 7px; font-weight: 800; }
+.v-mega-meta button i { display: block; width: 6px; height: 6px; border-radius: 999px; background: #d05a4a; }
+.v-mega-meta button i.on { background: #35d06a; }
+.v-mega-scroll { position: relative; z-index: 1; flex: 1; overflow-y: auto; margin-top: 17px; padding-bottom: 8px; }
+.v-mega-label { margin: 13px 2px 7px; color: #8d8074; font-size: 6.5px; font-weight: 900; letter-spacing: .15em; }
+.v-mega-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.v-mega-card { position: relative; display: flex; flex-direction: column; min-height: 79px; border: 1px solid rgba(255,255,255,.12); border-radius: 11px; background: rgba(255,255,255,.035); padding: 10px; color: #fff; text-decoration: none; animation: vMegaIn .35s cubic-bezier(.16,1,.3,1) both; }
+.v-mega-card.on { border-color: #f26a2e; background: rgba(242,106,46,.14); }
+.v-mega-icon { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; background: rgba(242,106,46,.15); color: #f26a2e; }
+.v-mega-icon svg { width: 14px; }
+.v-mega-card b { margin-top: auto; font-size: 10px; font-weight: 800; line-height: 1.2; }
+.v-mega-arrow { position: absolute; right: 9px; top: 12px; width: 12px; color: #72665b; }
+.v-mega-card.on .v-mega-arrow { color: #f26a2e; }
+.v-mega-settings { display: flex; align-items: center; gap: 7px; margin-top: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 9px; padding: 11px; color: #d6c9bd; font-size: 9px; font-weight: 700; text-decoration: none; }
+.v-mega-settings svg:last-child { margin-left: auto; }
+.v-mega-footer { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 11px; color: #7d7064; font-size: 7px; }
+.v-mega-footer span { display: flex; align-items: center; gap: 5px; }
+.v-mega-footer i { width: 5px; height: 5px; border-radius: 999px; background: #35d06a; }
+.v-mega-footer button { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 7px; background: rgba(255,255,255,.06); padding: 8px 10px; color: #e5a28d; font: inherit; font-size: 8px; font-weight: 800; }
+@keyframes vMegaIn { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: none; } }
+.v-mega-enter-active, .v-mega-leave-active { transition: opacity .22s ease; }
+.v-mega-enter-from, .v-mega-leave-to { opacity: 0; }
 </style>
