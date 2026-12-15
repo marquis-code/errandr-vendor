@@ -911,7 +911,7 @@ definePageMeta({ layout: false })
 useHead({ title: 'Open Your Store - Erranders' })
 
 const { loading, verifyOTP, resendOTP } = useAuth()
-const { isLoggedIn } = useUser()
+const { isLoggedIn, user } = useUser()
 const { showToast } = useCustomToast()
 const error = ref('')
 const currentStep = ref<'account' | 'otp' | 'business' | 'businessType' | 'teamSize' | 'locationType' | 'addressOrSoftware' | 'logistics' | 'success'>('account')
@@ -1220,6 +1220,9 @@ const fetchInstitutions = async () => {
       value: inst._id,
       institutionId: inst._id
     }))
+    const signupCampus = (user.value as any)?.institution
+    const campusId = typeof signupCampus === 'object' ? signupCampus?._id : signupCampus
+    if (campusId && !vendor.university) vendor.university = campusId
   } catch (e) {
     universityOptions.value = [
       { label: 'College of Medicine, University of Lagos (CMUL)', value: '6ad26b70fda36e944287748c', institutionId: '6ad26b70fda36e944287748c' },
