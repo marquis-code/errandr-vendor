@@ -66,7 +66,7 @@
       <section class="v-hero">
         <div class="v-hero-inner">
           <div class="v-hero-copy">
-            <div class="v-active"><span /> Active at UNILAG, LASU, YABATECH &amp; Beyond</div>
+            <div class="v-active"><span /> Active at LUTH (CMUL) &amp; expanding</div>
             <h1>Erranders for<br /><em>Vendors.</em></h1>
             <h2>Sell to 30,000+ students on campus, sharp sharp.</h2>
             <p>Whether you cook hot meals, sell essentials, or offer services (nail tech, laundry, repairs), verified student Errand Ninjas deliver straight to hostel rooms with instant bank payouts.</p>

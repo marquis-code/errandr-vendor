@@ -1225,8 +1225,8 @@ const fetchInstitutions = async () => {
     if (campusId && !vendor.university) vendor.university = campusId
   } catch (e) {
     universityOptions.value = [
-      { label: 'College of Medicine, University of Lagos (CMUL)', value: '6ad26b70fda36e944287748c', institutionId: '6ad26b70fda36e944287748c' },
-      { label: 'University of Lagos (UNILAG)', value: 'unilag', institutionId: '' },
+      { label: 'University of Lagos — Idi-Araba (CMUL) (LUTH)', value: '6ad26b70fda36e944287748c', institutionId: '6ad26b70fda36e944287748c' },
+      { label: 'University of Lagos — Akoka (Main Campus) (UNILAG)', value: '6ad2705bfda36e94428778aa', institutionId: '6ad2705bfda36e94428778aa' },
     ]
   }
 }
