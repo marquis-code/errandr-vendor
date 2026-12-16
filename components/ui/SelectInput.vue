@@ -23,7 +23,7 @@
  <slot v-if="slots['selected-label'] && selectedOption" name="selected-label" :option="selectedOption" />
  <template v-else>{{ selectedLabel }}</template>
  </span>
- <span v-else class="text-sm font-medium text-gray-300">Select an option</span>
+ <span v-else class="text-sm font-medium text-gray-300">{{ placeholder }}</span>
  
  <ChevronDown
  class="w-4 h-4 text-gray-400 transition-transform duration-300"
@@ -46,7 +46,7 @@
  v-model="searchQuery"
  type="text"
  class="w-full pl-10 pr-4 py-2.5 bg-gray-50/50 border-none rounded-md outline-none text-base font-medium text-gray-900 placeholder-gray-300"
- placeholder="Search options..."
+ :placeholder="searchPlaceholder"
  @click.stop
  />
  </div>
@@ -109,6 +109,8 @@ interface Props {
  modelValue?: string | number
  label: string
  options?: Array<string | { label?: string, value?: string | number, name?: string, code?: string, [key: string]: any }>
+ placeholder?: string
+ searchPlaceholder?: string
  info?: string
  description?: string
  disabled?: boolean
@@ -121,6 +123,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
  modelValue: '',
  options: () => [],
+ placeholder: 'Select an option',
+ searchPlaceholder: 'Search options...',
  disabled: false,
  errorMessage: '',
  showError: true,
@@ -191,10 +195,15 @@ const selectedOption = computed(() => {
  return props.options.find((opt) => getValue(opt) === props.modelValue)
 })
 
+const isPinned = (option: any) => typeof option === 'object' && option?.pinned === true
+
 const filteredOptions = computed(() => {
- if (!searchQuery.value.trim()) return props.options
+ const pinned = props.options.filter(isPinned)
+ const regular = props.options.filter((option) => !isPinned(option))
+ if (!searchQuery.value.trim()) return [...regular, ...pinned]
  const query = searchQuery.value.toLowerCase()
- return props.options.filter((option) => getLabel(option).toLowerCase().includes(query))
+ const matches = regular.filter((option) => getLabel(option).toLowerCase().includes(query))
+ return [...matches, ...pinned]
 })
 
 const handleClickOutside = (event: MouseEvent) => {
