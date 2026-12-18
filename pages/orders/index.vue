@@ -79,7 +79,7 @@
  </tr>
  </thead>
  <tbody class="divide-y divide-gray-50/50">
- <tr v-for="order in filteredOrders" :key="order._id" class="hover:bg-gray-50/80 transition-colors group cursor-pointer" @click="selectedOrder = order">
+ <tr v-for="order in filteredOrders" :key="order._id" class="hover:bg-gray-50/80 transition-colors group cursor-pointer" @click="openOrder(order)">
  <td class="py-4 px-2 min-w-[150px]">
  <div class="flex items-center gap-3">
  <div class="w-8 h-8 rounded-md bg-gray-100 flex items-center justify-center text-[12px] flex-shrink-0 border border-white">
@@ -127,6 +127,10 @@
  <span :class="getStatusBadge(selectedOrder.storeStatus || selectedOrder.status)" class="text-sm font-bold px-3 py-1.5 rounded-md border">
  {{ formatStatus(selectedOrder.storeStatus || selectedOrder.status) }}
  </span>
+ </div>
+
+ <div v-if="selectedOrder.timeline?.length" class="mb-4">
+ <OrderTimeline :timeline="selectedOrder.timeline" :summary="selectedOrder.timelineSummary" />
  </div>
 
  <div class="py-6 space-y-6">
@@ -228,6 +232,7 @@ import { Search, ListFilter, ChevronRight } from 'lucide-vue-next';
 import { GATEWAY_ENDPOINT_WITH_AUTH as api } from '@/api_factory/axios.config';
 import SideDrawer from '@/components/ui/SideDrawer.vue';
 import EmptyState from '@/components/core/EmptyState.vue';
+import OrderTimeline from '@/components/orders/OrderTimeline.vue';
 
 
 definePageMeta({
@@ -240,6 +245,17 @@ const activeFilter = ref('all');
 const searchQuery = ref('');
 const selectedOrder = ref<any>(null);
 const updatingOrderId = ref<string | null>(null);
+
+const openOrder = async (order: any) => {
+ selectedOrder.value = order;
+ try {
+  const res: any = await api.get(`/orders/${order._id}`);
+  const detail = res?.data || res;
+  if (detail?._id) selectedOrder.value = detail;
+ } catch {
+  // Keep the list row as a fallback; the detail call only adds timeline/richer data.
+ }
+};
 
 const statusFilters = [
  { key: 'all', label: 'All Activity' },
