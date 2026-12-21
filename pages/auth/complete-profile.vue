@@ -1215,18 +1215,20 @@ const fetchInstitutions = async () => {
     const res: any = await GATEWAY_ENDPOINT.get('/institutions')
     const list = res?.data || []
     institutionsList.value = list
-    universityOptions.value = list.map((inst: any) => ({
-      label: `${inst.name} (${inst.shortName || inst.city})`,
-      value: inst._id,
-      institutionId: inst._id
-    }))
+    universityOptions.value = list.map((inst: any) => {
+      const name = String(inst?.name || '').trim()
+      const short = String(inst?.shortName || inst?.city || '').trim()
+      const label = !short || name.toLowerCase().includes(short.toLowerCase()) ? name : `${name} (${short})`
+      return { label, value: inst._id, institutionId: inst._id }
+    })
     const signupCampus = (user.value as any)?.institution
     const campusId = typeof signupCampus === 'object' ? signupCampus?._id : signupCampus
     if (campusId && !vendor.university) vendor.university = campusId
   } catch (e) {
     universityOptions.value = [
-      { label: 'University of Lagos — Idi-Araba (CMUL) (LUTH)', value: '6ad26b70fda36e944287748c', institutionId: '6ad26b70fda36e944287748c' },
-      { label: 'University of Lagos — Akoka (Main Campus) (UNILAG)', value: '6ad2705bfda36e94428778aa', institutionId: '6ad2705bfda36e94428778aa' },
+      { label: 'College of Medicine University of Lagos - CMUL', value: '6ad26b70fda36e944287748c', institutionId: '6ad26b70fda36e944287748c' },
+      { label: 'University Of Lagos - Akoka', value: '6ad2705bfda36e94428778aa', institutionId: '6ad2705bfda36e94428778aa' },
+      { label: 'Yaba College of Technology - YabaTech', value: '6b22ea48812f249e8edeaef7', institutionId: '6b22ea48812f249e8edeaef7' },
     ]
   }
 }
