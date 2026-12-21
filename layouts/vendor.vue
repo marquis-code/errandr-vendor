@@ -553,6 +553,11 @@ watch(() => route.path, () => showMobileMenu.value = false)
 .vendor-tab.on svg { stroke-width: 2.4; }
 .vendor-tab:active { background: #fff3eb; }
 
+/* The bottom tab bar is a phone control; desktop uses the sidebar. */
+@media (min-width: 1024px) {
+  .vendor-bottom-tabs { display: none; }
+}
+
 @media (max-width: 1023px) {
   .vendor-shell-main { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .vendor-shell-main > div { padding-left: 14px; padding-right: 14px; }
