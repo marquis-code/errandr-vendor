@@ -288,11 +288,9 @@ const handleSubmit = async () => {
     isPackagingFeeIncluded: form.isPackagingFeeIncluded,
   };
 
-  if (props.pack) {
-    await updatePack(props.pack._id, payload);
-  } else {
-    await createPack(payload);
-  }
-  emit('close');
+  const saved = props.pack
+    ? await updatePack(props.pack._id, payload)
+    : await createPack(payload);
+  if (saved) emit('close');
 };
 </script>

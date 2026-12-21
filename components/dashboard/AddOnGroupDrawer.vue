@@ -163,11 +163,9 @@ const handleSubmit = async () => {
     })),
   };
 
-  if (props.group) {
-    await updateAddOnGroup(props.group._id, payload);
-  } else {
-    await createAddOnGroup(payload);
-  }
-  emit('close');
+  const saved = props.group
+    ? await updateAddOnGroup(props.group._id, payload)
+    : await createAddOnGroup(payload);
+  if (saved) emit('close');
 };
 </script>

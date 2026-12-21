@@ -48,6 +48,33 @@ export interface CustomAxiosResponse extends AxiosResponse {
   type?: string;
 }
 
+/**
+ * Turn the API's error payload into one readable sentence.
+ *
+ * Nest validation errors arrive as an array of class-validator strings. Shown
+ * raw they fill the screen with `["property x should not exist", ...]` and
+ * hide the actual action the vendor needs to take. Keep the field messages,
+ * but collapse a payload made entirely of stale extra fields into an
+ * actionable instruction.
+ */
+const formatApiErrorMessage = (data: any, fallback = 'Something went wrong. Please try again.'): string => {
+  const raw = data?.message ?? data?.error;
+
+  if (Array.isArray(raw)) {
+    const messages = [...new Set(raw.map((entry: any) => String(entry?.message ?? entry ?? '').trim()).filter(Boolean))];
+    if (messages.length && messages.every((message) => /should not exist/i.test(message))) {
+      return 'This form sent a field the server no longer accepts. Refresh the page and try again.';
+    }
+    return messages.join(' • ') || fallback;
+  }
+
+  if (raw && typeof raw === 'object') {
+    return String((raw as any).message || fallback);
+  }
+
+  return typeof raw === 'string' && raw.trim() ? raw.trim() : fallback;
+};
+
 const instanceArray = [
   GATEWAY_ENDPOINT,
   GATEWAY_ENDPOINT_V2,
@@ -237,14 +264,12 @@ instanceArray.forEach((instance) => {
           ...err.response,
         };
       } else if (statusCodeStartsWith(err.response.status, 4)) {
-        if (err.response.data.message) {
-          useCustomToast().showToast({
-            title: "Error",
-            message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",
-            toastType: "error",
-            duration: 3000
-          });
-        }
+        useCustomToast().showToast({
+          title: "Error",
+          message: formatApiErrorMessage(err.response.data),
+          toastType: "error",
+          duration: 5000
+        });
         return {
           type: "ERROR",
           ...err.response,
@@ -252,9 +277,9 @@ instanceArray.forEach((instance) => {
       } else if (err.response.status === 500) {
         useCustomToast().showToast({
           title: "Error",
-          message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",
+          message: formatApiErrorMessage(err.response.data),
           toastType: "error",
-          duration: 3000
+          duration: 5000
         });
         return {
           type: "ERROR",
@@ -263,9 +288,9 @@ instanceArray.forEach((instance) => {
       } else if (err.response.status === 409) {
         useCustomToast().showToast({
           title: "Error",
-          message: err?.response?.data?.message || err?.response?.data?.error || "An error occured",
+          message: formatApiErrorMessage(err.response.data),
           toastType: "error",
-          duration: 3000
+          duration: 5000
         });
       }
     }

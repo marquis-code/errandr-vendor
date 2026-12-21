@@ -6,6 +6,15 @@ import { useLoader } from "@/composables/core/useLoader";
 import { useUser } from "@/composables/modules/auth/user";
 import { useVendorProfile } from "@/composables/modules/vendors";
 
+/**
+ * The vendor axios interceptor resolves 4xx errors as `{ type: 'ERROR', ... }`
+ * so pages can show a specific message instead of throwing. Every mutation
+ * here has to treat that response as failure; otherwise a 400 can trigger a
+ * green "added" toast while the product was never saved.
+ */
+const isApiError = (res: any) =>
+  !res || res?.type === 'ERROR' || (typeof res?.status === 'number' && res.status >= 400);
+
 export const useVendorProducts = () => {
   const { showToast } = useCustomToast();
   const { startLoading, stopLoading } = useLoader();
@@ -22,7 +31,8 @@ export const useVendorProducts = () => {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       console.log('Selected API:', isFoodVendor.value ? 'menu_items_api' : 'products_api');
       const res = await api.getProducts();
-      products.value = res.data;
+      if (isApiError(res)) return;
+      products.value = Array.isArray(res?.data) ? res.data : [];
     } catch (e) { /* Error handled by axios */ }
     finally {
       loading.value = false;
@@ -34,15 +44,16 @@ export const useVendorProducts = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.createProduct(payload);
-      if (res.data) {
-        showToast({
-          title: "Product Added! 🎉",
-          message: `${payload.name} is now live and hungry students are watching!`,
-          toastType: "success",
-        });
-        await fetchProducts();
-        return res.data;
-      }
+      if (isApiError(res) || !res?.data) return null;
+      showToast({
+        title: "Product Added! 🎉",
+        message: `${payload.name} is now live and hungry students are watching!`,
+        toastType: "success",
+      });
+      await fetchProducts();
+      return res.data;
+    } catch (e) {
+      return null;
     } finally {
       stopLoading();
     }
@@ -53,6 +64,7 @@ export const useVendorProducts = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.updateProduct(id, payload);
+      if (isApiError(res)) return false;
       showToast({
         title: "Product Updated",
         message: "Your menu changes have been saved successfully.",
@@ -60,6 +72,8 @@ export const useVendorProducts = () => {
       });
       await fetchProducts();
       return true;
+    } catch (e) {
+      return false;
     } finally {
       stopLoading();
     }
@@ -70,6 +84,7 @@ export const useVendorProducts = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.deleteProduct(id);
+      if (isApiError(res)) return false;
       showToast({
         title: "Product Deleted",
         message: "The item has been removed from your store.",
@@ -77,6 +92,8 @@ export const useVendorProducts = () => {
       });
       await fetchProducts();
       return true;
+    } catch (e) {
+      return false;
     } finally {
       stopLoading();
     }
@@ -85,7 +102,8 @@ export const useVendorProducts = () => {
   const toggleAvailability = async (id: string) => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
-      await api.toggleAvailability(id);
+      const res = await api.toggleAvailability(id);
+      if (isApiError(res)) return false;
       await fetchProducts();
       return true;
     } catch (e) {
@@ -108,7 +126,8 @@ export const useVendorCategories = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.getCategories();
-      categories.value = res.data;
+      if (isApiError(res)) return;
+      categories.value = Array.isArray(res?.data) ? res.data : [];
     } catch (e) { /* Error handled by axios */ }
     finally {
       loading.value = false;
@@ -120,6 +139,7 @@ export const useVendorCategories = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.createCategory(payload);
+      if (isApiError(res) || !res?.data) return null;
       showToast({
         title: "Category Created",
         message: `"${payload.name}" is now available to organize your menu.`,
@@ -127,6 +147,8 @@ export const useVendorCategories = () => {
       });
       await fetchCategories();
       return res.data;
+    } catch (e) {
+      return null;
     } finally {
       stopLoading();
     }
@@ -137,8 +159,11 @@ export const useVendorCategories = () => {
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
       const res = await api.updateCategory(id, payload);
+      if (isApiError(res)) return false;
       await fetchCategories();
       return true;
+    } catch (e) {
+      return false;
     } finally {
       stopLoading();
     }
@@ -148,9 +173,12 @@ export const useVendorCategories = () => {
     startLoading('Deleting category...');
     try {
       const api = isFoodVendor.value ? menu_items_api : products_api;
-      await api.deleteCategory(id);
+      const res = await api.deleteCategory(id);
+      if (isApiError(res)) return false;
       await fetchCategories();
       return true;
+    } catch (e) {
+      return false;
     } finally {
       stopLoading();
     }
@@ -174,7 +202,8 @@ export const useVendorAddOnGroups = () => {
     loading.value = true;
     try {
       const res = await menu_items_api.getAddOns();
-      addOnGroups.value = res.data;
+      if (isApiError(res)) return;
+      addOnGroups.value = Array.isArray(res?.data) ? res.data : [];
     } catch (e) { /* Error handled by axios */ }
     finally {
       loading.value = false;
@@ -185,31 +214,38 @@ export const useVendorAddOnGroups = () => {
     startLoading('Adding your add-on group... ➕');
     try {
       const res = await menu_items_api.createAddOn(payload);
-      if (res.data) {
-        showToast({ title: "Add-On Group Added!", message: "Your add-on group is now live.", toastType: "success" });
-        await fetchAddOnGroups();
-        return res.data;
-      }
+      if (isApiError(res) || !res?.data) return null;
+      showToast({ title: "Add-On Group Added!", message: "Your add-on group is now live.", toastType: "success" });
+      await fetchAddOnGroups();
+      return res.data;
+    } catch (e) {
+      return null;
     } finally { stopLoading(); }
   };
 
   const updateAddOnGroup = async (id: string, payload: any) => {
     startLoading('Updating add-on group... 🔄');
     try {
-      await menu_items_api.updateAddOn(id, payload);
+      const res = await menu_items_api.updateAddOn(id, payload);
+      if (isApiError(res)) return false;
       showToast({ title: "Add-On Group Updated", message: "Changes saved.", toastType: "success" });
       await fetchAddOnGroups();
       return true;
+    } catch (e) {
+      return false;
     } finally { stopLoading(); }
   };
 
   const deleteAddOnGroup = async (id: string) => {
     startLoading('Removing add-on group... 🗑️');
     try {
-      await menu_items_api.deleteAddOn(id);
+      const res = await menu_items_api.deleteAddOn(id);
+      if (isApiError(res)) return false;
       showToast({ title: "Add-On Group Deleted", message: "The group has been removed.", toastType: "success" });
       await fetchAddOnGroups();
       return true;
+    } catch (e) {
+      return false;
     } finally { stopLoading(); }
   };
 
@@ -233,7 +269,8 @@ export const useVendorPacks = () => {
     loading.value = true;
     try {
       const res = await menu_items_api.getPacks();
-      packs.value = res.data;
+      if (isApiError(res)) return;
+      packs.value = Array.isArray(res?.data) ? res.data : [];
     } catch (e) { /* Error handled by axios */ }
     finally { loading.value = false; }
   };
@@ -242,31 +279,38 @@ export const useVendorPacks = () => {
     startLoading('Creating combo pack... 🎁');
     try {
       const res = await menu_items_api.createPack(payload);
-      if (res.data) {
-        showToast({ title: "Combo Pack Created!", message: "Your combo pack is ready.", toastType: "success" });
-        await fetchPacks();
-        return res.data;
-      }
+      if (isApiError(res) || !res?.data) return null;
+      showToast({ title: "Combo Pack Created!", message: "Your combo pack is ready.", toastType: "success" });
+      await fetchPacks();
+      return res.data;
+    } catch (e) {
+      return null;
     } finally { stopLoading(); }
   };
 
   const updatePack = async (id: string, payload: any) => {
     startLoading('Updating combo pack... 🔄');
     try {
-      await menu_items_api.updatePack(id, payload);
+      const res = await menu_items_api.updatePack(id, payload);
+      if (isApiError(res)) return false;
       showToast({ title: "Combo Pack Updated", message: "Changes saved.", toastType: "success" });
       await fetchPacks();
       return true;
+    } catch (e) {
+      return false;
     } finally { stopLoading(); }
   };
 
   const deletePack = async (id: string) => {
     startLoading('Removing combo pack... 🗑️');
     try {
-      await menu_items_api.deletePack(id);
+      const res = await menu_items_api.deletePack(id);
+      if (isApiError(res)) return false;
       showToast({ title: "Combo Pack Deleted", message: "The pack has been removed.", toastType: "success" });
       await fetchPacks();
       return true;
+    } catch (e) {
+      return false;
     } finally { stopLoading(); }
   };
 

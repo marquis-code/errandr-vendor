@@ -398,6 +398,12 @@ const adjustStock = async (item: any, delta: number) => {
 
   try {
     const res = await api.put(`/products/${item._id}/stock`, { delta: unitsDelta });
+    // 4xx responses are resolved by the interceptor as { type: 'ERROR' }.
+    if (res?.type === 'ERROR' || (typeof res?.status === 'number' && res.status >= 400)) {
+      if (tracksUnits) item.stockUnits = before;
+      else item.stockQuantity = before;
+      return;
+    }
     if (res?.data?.stockUnits !== undefined) {
       item.stockUnits = res.data.stockUnits;
       if (res.data.packs !== undefined) item.stockQuantity = res.data.packs;
@@ -482,12 +488,10 @@ const isSavingProduct = ref(false);
 const handleSaveProduct = async (formData: any) => {
  isSavingProduct.value = true;
  try {
-  if (selectedProduct.value) {
-   await updateProduct((selectedProduct.value as any)._id, formData);
-  } else {
-   await createProduct(formData);
-  }
-  closeProductDrawer();
+  const saved = selectedProduct.value
+   ? await updateProduct((selectedProduct.value as any)._id, formData)
+   : await createProduct(formData);
+  if (saved) closeProductDrawer();
  } finally {
   isSavingProduct.value = false;
  }
@@ -496,13 +500,18 @@ const handleSaveProduct = async (formData: any) => {
 const confirmDelete = (product: any) => { productToDelete.value = product; isDeleteModalOpen.value = true; };
 const handleDeleteProduct = async () => {
  if (productToDelete.value) {
-  await deleteProduct((productToDelete.value as any)._id);
-  isDeleteModalOpen.value = false;
-  productToDelete.value = null;
+  const deleted = await deleteProduct((productToDelete.value as any)._id);
+  if (deleted) {
+   isDeleteModalOpen.value = false;
+   productToDelete.value = null;
+  }
  }
 };
 
-const handleSaveCategory = async (catData: any) => { await createCategory(catData); isCategoryDrawerOpen.value = false; };
+const handleSaveCategory = async (catData: any) => {
+ const saved = await createCategory(catData);
+ if (saved) isCategoryDrawerOpen.value = false;
+};
 const openAddPack = () => { selectedPack.value = null; isPackDrawerOpen.value = true; };
 const editPack = (pack: any) => { selectedPack.value = { ...pack }; isPackDrawerOpen.value = true; };
 const openAddAddOn = () => { selectedAddOn.value = null; isAddOnDrawerOpen.value = true; };

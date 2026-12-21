@@ -714,6 +714,13 @@ const defaultForm = () => ({
   isAvailable: true, isFeatured: false,
   image: '', images: [], videos: [], modifiers: [], addOnGroupIds: [], freeAddOns: [],
   tags: [], isPackagingFeeIncluded: false,
+  // Reset every safety field too. Leaving these out let a previous pharmacy edit
+  // leak its prescription/cold-chain/variant flags into the next product.
+  variations: [], variants: [],
+  requiresPrescription: false, prescriptionType: 'otc', expiryDate: '', nafdacNumber: '',
+  isColdChain: false, isSensitive: false, saleUnit: 'pack', unitsPerPack: 1,
+  allowLooseSale: false, looseUnitPrice: 0, looseUnitLabel: '', minLooseQty: 1,
+  lowStockThreshold: 0, stockUnits: null, minimumAge: null,
  });
 
 watch(() => props.isOpen, (isOpen) => {
@@ -831,6 +838,30 @@ const confirmDeleteAddOn = async (group: any) => {
  const handleSubmit = async () => {
   if (localSaving.value || props.isSaving) return;
 
+  /* Catch the common save failures locally instead of making the server reject them. */
+  const itemName = String(form.name || '').trim();
+  if (!itemName) {
+    showToast({ title: 'Item name needed', message: 'Give this item a name before saving it.', toastType: 'error' });
+    return;
+  }
+  form.name = itemName;
+  if (!String(form.category || '').trim()) {
+    showToast({ title: 'Choose a category', message: 'Pick a category so customers can find this item.', toastType: 'error' });
+    return;
+  }
+  const price = Number(form.pricePerPortion);
+  if (!Number.isFinite(price) || price < 0) {
+    showToast({ title: 'Price needed', message: 'Enter a valid selling price for this item.', toastType: 'error' });
+    return;
+  }
+  const selectedCategory = (props.categories || []).find((cat: any) =>
+    String(cat._id) === String(form.category) || String(cat.name) === String(form.category)
+  );
+  if (props.usesMenuApi && !selectedCategory) {
+    showToast({ title: 'Choose a valid category', message: 'Select a category from your menu list before saving.', toastType: 'error' });
+    return;
+  }
+
   /*
    * A medicine without an expiry date cannot be protected by the expiry rules: the checkout check looks for a date, and
    * nothing found means nothing refused. A prescription-only item without a NAFDAC number is equally untraceable.
@@ -915,12 +946,9 @@ const confirmDeleteAddOn = async (group: any) => {
     payload.categoryId = payload.categoryId._id;
   }
   
-  // For Menu API, map category string back to categoryId ObjectId
-  if (props.usesMenuApi && payload.category) {
-    const selectedCat = props.categories.find(c => c.name === payload.category);
-    if (selectedCat) {
-      payload.categoryId = selectedCat._id;
-    }
+  // For Menu API, map the selected category back to its ObjectId.
+  if (props.usesMenuApi && selectedCategory) {
+    payload.categoryId = (selectedCategory as any)._id;
   }
 
   if (payload.addOnGroupIds) {
@@ -941,6 +969,48 @@ const confirmDeleteAddOn = async (group: any) => {
   delete payload.vendorId;
   delete payload.createdAt;
   delete payload.updatedAt;
+
+  /*
+   * The menu-items endpoint validates against a strict DTO. This drawer is
+   * shared with the general product catalogue, so product/pharmacy fields
+   * must never leak into a food menu request. Whitelist the final payload
+   * rather than maintaining a growing blacklist.
+   */
+  if (props.usesMenuApi) {
+    const allowedMenuFields = [
+      'name', 'description', 'category', 'categoryId', 'pricePerPortion', 'portionUnit',
+      'image', 'images', 'videos', 'tags', 'prepTimeMinutes', 'modifiers',
+      'addOnGroupIds', 'freeAddOns', 'isAvailable', 'maxPortionsPerOrder',
+      'trackStock', 'stockQuantity', 'isPackagingFeeIncluded', 'isPrepaidByPlatform',
+    ];
+    const menuPayload: any = {};
+    for (const field of allowedMenuFields) {
+      if (payload[field] !== undefined) menuPayload[field] = payload[field];
+    }
+    if (Array.isArray(menuPayload.modifiers)) {
+      menuPayload.modifiers = menuPayload.modifiers
+        .map((group: any) => ({
+          name: String(group?.name || '').trim(),
+          isRequired: Boolean(group?.isRequired),
+          options: (Array.isArray(group?.options) ? group.options : [])
+            .map((option: any) => ({
+              name: String(option?.name || '').trim(),
+              priceDelta: Math.max(0, Number(option?.priceDelta ?? option?.price ?? 0) || 0),
+            }))
+            .filter((option: any) => option.name),
+        }))
+        .filter((group: any) => group.name);
+    }
+    if (Array.isArray(menuPayload.freeAddOns)) {
+      menuPayload.freeAddOns = menuPayload.freeAddOns.map((waiver: any) => ({
+        groupId: typeof waiver?.groupId === 'object' ? waiver.groupId._id : waiver?.groupId,
+        optionName: String(waiver?.optionName || ''),
+        maxFree: Math.max(1, Number(waiver?.maxFree) || 1),
+      }));
+    }
+    Object.keys(payload).forEach((key) => delete payload[key]);
+    Object.assign(payload, menuPayload);
+  }
   
   emit('save', payload);
  };
