@@ -190,6 +190,7 @@ export const useVendorCategories = () => {
 export const useVendorAddOnGroups = () => {
   const { showToast } = useCustomToast();
   const { startLoading, stopLoading } = useLoader();
+  const { isFoodVendor } = useVendorProfile();
   const addOnGroups = ref<any[]>([]);
   const loading = ref(false);
 
@@ -255,6 +256,7 @@ export const useVendorAddOnGroups = () => {
 export const useVendorPacks = () => {
   const { showToast } = useCustomToast();
   const { startLoading, stopLoading } = useLoader();
+  const { isFoodVendor } = useVendorProfile();
   const packs = ref<any[]>([]);
   const loading = ref(false);
 
