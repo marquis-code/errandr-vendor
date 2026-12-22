@@ -1028,7 +1028,7 @@ const vendor = reactive({
   vendorType: 'restaurant' as 'restaurant' | 'mini-mart' | 'single-category' | 'service_provider' | 'pharmacy',
   pharmacyLicence: { pcnPremisesLicence: '', superintendentPharmacist: '', superintendentRegNumber: '', licenceExpiresAt: '' },
   category: '',
-  teamSize: '1',
+  teamSize: 'independent',
   serviceLocation: 'physical_location' as 'physical_location' | 'delivery_only' | 'software',
   softwareUsed: '',
   preparationTime: 15, minimumOrder: 0,
