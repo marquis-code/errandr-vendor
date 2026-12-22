@@ -1350,6 +1350,8 @@ const handleStep2 = () => {
   error.value = ''
   // Basic validation for step 2 (store name, subdomain)
   if (!vendor.storeName) { valErrors.storeName = 'Required'; return }
+  // A resumed or older session can have the name but no generated handle; derive it before validation.
+  if (!vendor.subdomain && useStoreNameAsUrl.value) syncSubdomainFromStore()
   if (!vendor.subdomain) { valErrors.subdomain = 'Required'; return }
   else if (vendor.subdomain.length < 3) { valErrors.subdomain = 'Min 3 characters'; return }
   else if (subdomainAvailable.value === false) { valErrors.subdomain = 'Subdomain is not available'; return }

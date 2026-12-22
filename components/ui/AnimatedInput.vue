@@ -503,6 +503,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
+  'input': [event: Event]
   'focus': [event: FocusEvent]
   'blur': [event: FocusEvent]
 }>()
@@ -642,7 +643,10 @@ function getDTDayClass(day: CalendarDay) {
 }
 
 const handleInput = (e: Event) => {
-  emit('update:modelValue', (e.target as HTMLInputElement).value)
+  const value = (e.target as HTMLInputElement).value
+  emit('update:modelValue', value)
+  // Forms bind @input for side effects such as generating the store subdomain; emit it after the model update so they read the new value.
+  emit('input', e)
 }
 
 const handleFocus = (e: FocusEvent) => {
